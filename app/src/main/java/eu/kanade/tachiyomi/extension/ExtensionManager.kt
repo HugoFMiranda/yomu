@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.extension.api.ExtensionApi
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.LoadResult
+import eu.kanade.tachiyomi.extension.model.findUpdateCandidate
 import eu.kanade.tachiyomi.extension.util.ExtensionInstallReceiver
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
@@ -204,22 +205,22 @@ class ExtensionManager(
         var hasUpdateCount = 0
         for ((index, installedExt) in mutInstalledExtensions.withIndex()) {
             val pkgName = installedExt.pkgName
-            val availableExt = availableExtensions.find { it.pkgName == pkgName }
+            val isListed = availableExtensions.any { it.pkgName == pkgName }
+            val availableExt = installedExt.findUpdateCandidate(availableExtensions)
 
-            if (availableExt == null != installedExt.isObsolete) {
-                mutInstalledExtensions[index] = installedExt.copy(isObsolete = true)
+            if (!isListed != installedExt.isObsolete) {
+                mutInstalledExtensions[index] = installedExt.copy(isObsolete = !isListed)
                 changed = true
             }
-            if (availableExt != null) {
-                val hasUpdate = installedExt.updateExists(availableExt)
-                if (installedExt.hasUpdate != hasUpdate) {
-                    mutInstalledExtensions[index] = installedExt.copy(
-                        hasUpdate = hasUpdate,
-                        repoUrl = availableExt.repoUrl,
-                    )
-                    hasUpdateCount++
-                    changed = true
-                }
+            // A listing from a repo signed with another key isn't an update for this install
+            val hasUpdate = availableExt != null && installedExt.updateExists(availableExt)
+            if (installedExt.hasUpdate != hasUpdate) {
+                mutInstalledExtensions[index] = mutInstalledExtensions[index].copy(
+                    hasUpdate = hasUpdate,
+                    repoUrl = availableExt?.repoUrl ?: installedExt.repoUrl,
+                )
+                hasUpdateCount++
+                changed = true
             }
         }
         if (changed) {
@@ -460,7 +461,7 @@ class ExtensionManager(
     }
 
     private fun Extension.Installed.updateExists(availableExtension: Extension.Available? = null): Boolean {
-        val availableExt = availableExtension ?: availableExtensionsFlow.value.find { it.pkgName == pkgName }
+        val availableExt = availableExtension ?: findUpdateCandidate(availableExtensionsFlow.value)
             ?: return false
 
         return (availableExt.versionCode > versionCode || availableExt.libVersion > libVersion)
@@ -475,6 +476,7 @@ class ExtensionManager(
         val versionCode: Long,
         val libVersion: Double,
         val repoUrl: String,
+        val signingKey: String? = null,
     ) : Parcelable {
         constructor(extension: Extension.Available) : this(
             apkUrl = extension.apkUrl,
@@ -483,6 +485,7 @@ class ExtensionManager(
             versionCode = extension.versionCode,
             libVersion = extension.libVersion,
             repoUrl = extension.repoUrl,
+            signingKey = extension.signingKey,
         )
     }
 

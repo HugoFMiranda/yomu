@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.LoadResult
+import eu.kanade.tachiyomi.extension.model.findUpdateCandidate
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
@@ -49,11 +50,13 @@ internal class ExtensionApi {
 
     private suspend fun getExtensions(repoBaseUrl: String): List<Extension.Available> {
         return try {
-            val indexV2Url = getIndexV2Url(repoBaseUrl)
+            val descriptor = getRepoDescriptor(repoBaseUrl)
+            val repoSigningKey = descriptor?.meta?.signingKeyFingerprint?.takeIf { it.isNotBlank() }
+            val indexV2Url = descriptor?.indexV2
             val extensions = if (indexV2Url != null) {
-                getStoreExtensions(indexV2Url, repoBaseUrl)
+                getStoreExtensions(indexV2Url, repoBaseUrl, repoSigningKey)
             } else {
-                getLegacyExtensions(repoBaseUrl)
+                getLegacyExtensions(repoBaseUrl, repoSigningKey)
             }
             extensions.filterSupportedLibVersion()
         } catch (e: CancellationException) {
@@ -65,35 +68,42 @@ internal class ExtensionApi {
     }
 
     /**
-     * Reads the store descriptor at `<repo>/repo.json` and returns the v2 index url it points at,
-     * or null for repos that only publish the legacy `index.min.json`.
+     * Reads the store descriptor at `<repo>/repo.json`, which points at the v2 index and carries
+     * the repo's signing key. Returns null for repos that only publish the legacy `index.min.json`.
      */
-    private suspend fun getIndexV2Url(repoBaseUrl: String): String? {
+    private suspend fun getRepoDescriptor(repoBaseUrl: String): NetworkLegacyExtensionRepo? {
         return try {
             networkService.client
                 .newCall(GET("$repoBaseUrl/repo.json"))
                 .awaitSuccess()
                 .body.source()
                 .use { json.decodeFromBufferedSource<NetworkLegacyExtensionRepo>(it) }
-                .indexV2
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            Timber.d("No v2 index for $repoBaseUrl (${e.message})")
+            Timber.d("No repo.json for $repoBaseUrl (${e.message})")
             null
         }
     }
 
-    private suspend fun getStoreExtensions(indexUrl: String, repoBaseUrl: String): List<Extension.Available> {
+    private suspend fun getStoreExtensions(
+        indexUrl: String,
+        repoBaseUrl: String,
+        repoSigningKey: String?,
+    ): List<Extension.Available> {
         val store = fetchStore(indexUrl)
         val extensionList = store.extensionList
             ?: store.extensionListUrl?.let { fetchExtensionList(it) }
             ?: throw Exception("Store index $indexUrl has no extension list")
+        val signingKey = store.signingKey.takeIf { it.isNotBlank() } ?: repoSigningKey
 
-        return extensionList.toAvailableExtensions(repoBaseUrl)
+        return extensionList.toAvailableExtensions(repoBaseUrl, signingKey)
     }
 
-    private suspend fun getLegacyExtensions(repoBaseUrl: String): List<Extension.Available> {
+    private suspend fun getLegacyExtensions(
+        repoBaseUrl: String,
+        repoSigningKey: String?,
+    ): List<Extension.Available> {
         val response = networkService.client
             .newCall(GET("$repoBaseUrl/index.min.json"))
             .awaitSuccess()
@@ -101,7 +111,7 @@ internal class ExtensionApi {
         return with(json) {
             response
                 .parseAs<List<NetworkLegacyExtension>>()
-                .map { it.toAvailableExtension(repoBaseUrl) }
+                .map { it.toAvailableExtension(repoBaseUrl, repoSigningKey) }
         }
     }
 
@@ -140,8 +150,7 @@ internal class ExtensionApi {
 
             val extensionsWithUpdate = mutableListOf<Extension.Available>()
             for (installedExt in installedExtensions) {
-                val pkgName = installedExt.pkgName
-                val availableExt = extensions.find { it.pkgName == pkgName } ?: continue
+                val availableExt = installedExt.findUpdateCandidate(extensions) ?: continue
                 val hasUpdatedVer = availableExt.versionCode > installedExt.versionCode
                 val hasUpdatedLib = availableExt.libVersion > installedExt.libVersion
                 val hasUpdate = hasUpdatedVer || hasUpdatedLib

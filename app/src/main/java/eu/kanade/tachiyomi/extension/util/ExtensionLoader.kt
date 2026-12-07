@@ -104,6 +104,16 @@ internal object ExtensionLoader {
         }
     }
 
+    /**
+     * Whether the apk at [file] is signed with [signingKey], the SHA-256 digest of a certificate in
+     * the same format a repo index publishes.
+     */
+    fun isApkSignedWith(context: Context, file: File, signingKey: String): Boolean {
+        val pkgInfo = context.packageManager.getPackageArchiveInfo(file.absolutePath, PACKAGE_FLAGS)
+            ?: return false
+        return getSignatures(pkgInfo).orEmpty().any { it.equals(signingKey, ignoreCase = true) }
+    }
+
     fun uninstallPrivateExtension(context: Context, pkgName: String) {
         File(getPrivateExtensionDir(context), "$pkgName.$PRIVATE_EXTENSION_EXTENSION").delete()
     }
@@ -387,6 +397,7 @@ internal object ExtensionLoader {
             pkgFactory = appInfo.metaData.getString(METADATA_SOURCE_FACTORY),
             icon = appInfo.loadIcon(pkgManager),
             isShared = extensionInfo.isShared,
+            signatureHashes = signatures,
         )
         return LoadResult.Success(extension)
     }

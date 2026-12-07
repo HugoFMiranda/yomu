@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Environment
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.extension.ExtensionInstallerJob
 import eu.kanade.tachiyomi.extension.ExtensionManager
@@ -47,6 +48,7 @@ import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The installer which installs, updates and uninstalls the extensions.
@@ -71,6 +73,12 @@ internal class ExtensionInstaller(private val context: Context) {
      * returned by the download manager.
      */
     val activeDownloads = hashMapOf<String, Long>()
+
+    /**
+     * The signing key (and display name) each active download must be signed with, by package
+     * name. Only set for extensions whose repo publishes a key.
+     */
+    private val expectedSigningKeys = ConcurrentHashMap<String, Pair<String, String>>()
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var installer: ShizukuInstaller? = null
@@ -130,6 +138,14 @@ internal class ExtensionInstaller(private val context: Context) {
 
         // Register the receiver after removing (and unregistering) the previous download
         downloadReceiver.register()
+
+        // The repo's index names the apk, but nothing ties what's served there to the repo's key
+        val signingKey = extension.signingKey
+        if (signingKey != null) {
+            expectedSigningKeys[pkgName] = signingKey to extension.name
+        } else {
+            expectedSigningKeys.remove(pkgName)
+        }
 
         val downloadUri = url.toUri()
         val request = DownloadManager.Request(downloadUri)
@@ -395,6 +411,7 @@ internal class ExtensionInstaller(private val context: Context) {
      * @param pkgName The package name of the download to delete.
      */
     private fun deleteDownload(pkgName: String) {
+        expectedSigningKeys.remove(pkgName)
         val downloadId = activeDownloads.remove(pkgName)
         if (downloadId != null) {
             downloadManager.remove(downloadId)
@@ -403,6 +420,19 @@ internal class ExtensionInstaller(private val context: Context) {
         if (activeDownloads.isEmpty()) {
             downloadReceiver.unregister()
         }
+    }
+
+    private fun isSignedWithRepoKey(pkgName: String, apkFile: File): Boolean {
+        val (signingKey, _) = expectedSigningKeys[pkgName] ?: return true
+        return ExtensionLoader.isApkSignedWith(context, apkFile, signingKey)
+    }
+
+    private fun rejectDownload(pkgName: String) {
+        val name = expectedSigningKeys[pkgName]?.second ?: pkgName
+        Timber.e("Extension $pkgName isn't signed with its repo's key, not installing it")
+        context.toast(context.getString(R.string.extension_repo_key_mismatch, name))
+        setInstallationResult(pkgName, false)
+        deleteDownload(pkgName)
     }
 
     /**
@@ -465,8 +495,13 @@ internal class ExtensionInstaller(private val context: Context) {
                     val localUri = cursor.getString(
                         cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI),
                     ).removePrefix(FILE_SCHEME)
+                    val apkFile = File(localUri)
 
-                    installApk(id, File(localUri).getUriCompat(context))
+                    if (pkgName != null && !isSignedWithRepoKey(pkgName, apkFile)) {
+                        rejectDownload(pkgName)
+                        return
+                    }
+                    installApk(id, apkFile.getUriCompat(context))
                 }
             }
         }
