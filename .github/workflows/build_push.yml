@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version'
-        required: true
+        description: 'Version (leave empty for a test build: signed apk as a run artifact, no release)'
+        required: false
         type: string
 
 permissions:
@@ -61,7 +61,7 @@ jobs:
           echo "VERSION_TAG=${{ github.event.inputs.version }}" >> $GITHUB_ENV
 
       - name: Sign APK
-        if: env.VERSION_TAG != ''
+        if: github.event_name == 'workflow_dispatch'
         uses: r0adkll/sign-android-release@v1
         with:
           releaseDirectory: app/build/outputs/apk/standard/release
@@ -69,6 +69,17 @@ jobs:
           alias: ${{ secrets.ALIAS }}
           keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
           keyPassword: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Upload test build
+        if: github.event_name == 'workflow_dispatch' && env.VERSION_TAG == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: yomu-test-${{ github.sha }}
+          path: |
+            app/build/outputs/apk/standard/release/app-standard-universal-release-unsigned-signed.apk
+            app/build/outputs/apk/standard/release/app-standard-arm64-v8a-release-unsigned-signed.apk
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Clean up build artifacts
         if: env.VERSION_TAG != ''
