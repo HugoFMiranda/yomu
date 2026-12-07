@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
+import eu.kanade.tachiyomi.util.system.WebViewUtil
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -92,6 +93,7 @@ class NetworkHelper(val context: Context) {
         get() = preferences.defaultUserAgent().get().replace("\n", " ").trim()
 
     companion object {
-        const val DEFAULT_USER_AGENT = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36"
+        /** Chrome on Android user agent matching the installed WebView's version, read once per process. */
+        val DEFAULT_USER_AGENT: String by lazy { WebViewUtil.getDefaultUserAgent() }
     }
 }
