@@ -109,6 +109,11 @@ or extensions calling anything newer die with `NoSuchMethodError` /
 `NoClassDefFoundError` (real case: Comick Live calls
 `BuildersKt.runBlockingK`, which only exists in coroutines 1.11.0).
 
+Known gap: okhttp is held at 5.4.0 while Mihon is on 5.5.1.
+`okhttp-android` 5.5.1 requires compileSdk 37, and AGP 8.9.3 can't resolve
+the SDK's `platforms;android-37.0` package (it looks for `android-37`).
+Bump okhttp together with the AGP 9 upgrade.
+
 To audit an APK against real extensions: parse the dex method-id table of a
 few keiyoushi extension APKs, subtract what they define themselves, and check
 the remaining references in `Leu/kanade/tachiyomi/`, `Lokhttp3/`,
