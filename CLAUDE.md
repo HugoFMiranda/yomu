@@ -102,7 +102,7 @@ AGP 9.
 
 ## Extension-facing library versions
 
-okhttp, jsoup, kotlinx-coroutines and kotlinx-serialization are **provided to
+okhttp, okio, jsoup, kotlinx-coroutines and kotlinx-serialization are **provided to
 extensions at runtime** — extensions compile against Mihon's versions and get
 ours. Keep them matched to `mihonapp/mihon`'s `gradle/libs.versions.toml`,
 or extensions calling anything newer die with `NoSuchMethodError` /
