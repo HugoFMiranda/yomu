@@ -261,7 +261,7 @@
     <string name="untrusted_extension">Extension non reconnue</string>
     <string name="untrusted_extension_message">Cette extension a été signée avec un certificat non fiable et n\'a pas été activée.
 \n
-\nUne extension malveillante pourrait lire n\'importe quel identifiant de connexion stocké dans Tachiyomi ou exécuter un code arbitraire.
+\nUne extension malveillante pourrait lire n\'importe quel identifiant de connexion stocké dans Yomu ou exécuter un code arbitraire.
 \n
 \nEn faisant confiance à ce certificat, vous acceptez ces risques.</string>
     <string name="version_">Version : %1$s</string>
@@ -779,7 +779,7 @@
     <string name="shift_one_page_over">Décaler une page</string>
     <string name="series">Séries</string>
     <string name="clear_filters">Effacer les filtres</string>
-    <string name="webview_is_required">Webview est requis pour Tachiyomi</string>
+    <string name="webview_is_required">Webview est requis pour Yomu</string>
     <string name="disabled">Désactivé</string>
     <string name="doh">DNS via HTTPS</string>
     <string name="pauses_reading_history">Met en pause l\'historique de lecture</string>
@@ -952,7 +952,7 @@
     <string name="classic_blue">Bleu classique</string>
     <string name="lime_time">Temps citron vert</string>
     <string name="every_3_days">Tous les 3 jours</string>
-    <string name="download_queue_size_warning">Attention : les téléchargements massifs peuvent entraîner un ralentissement des sources ou le blocage de Tachiyomi. Appuyez pour en savoir plus.</string>
+    <string name="download_queue_size_warning">Attention : les téléchargements massifs peuvent entraîner un ralentissement des sources ou le blocage de Yomu. Appuyez pour en savoir plus.</string>
     <string name="save_chapters_as_cbz">Enregistrer comme archive CBZ</string>
     <string name="publishing_finished">Publication terminée</string>
     <string name="cancelled">Annulé</string>

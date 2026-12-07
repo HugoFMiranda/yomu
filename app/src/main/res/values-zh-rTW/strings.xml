@@ -467,7 +467,7 @@
     <string name="external_storage_permission_notice">為了讓您順利下載漫畫章節、自動進行資料備份，以及閱讀儲存在本機的漫畫，Yomu 需要您授予其在 Android 11 環境下的「全檔案存取」權限。
 \n
 \n接下來，在出現的畫面中，請啟動「允許存取並管理所有檔案」選項。</string>
-    <string name="external_storage_download_notice">Tachiyomi 需要有儲存空間存取權限才能下載漫畫。請允許\"管理儲存空間\"</string>
+    <string name="external_storage_download_notice">Yomu 需要有儲存空間存取權限才能下載漫畫。請允許\"管理儲存空間\"</string>
     <string name="getting_started_guide">入門指南</string>
     <string name="help_translate">協助翻譯</string>
     <plurals name="missing_chapters_warning">
@@ -492,7 +492,7 @@
     <plurals name="cache_cleared">
         <item quantity="other">已清除快取，%d 個檔案已被刪除</item>
     </plurals>
-    <string name="webview_is_required">WebView 為 Tachiyomi 的必要元件</string>
+    <string name="webview_is_required">WebView 為 Yomu 的必要元件</string>
     <string name="create_new_category">建立新分類</string>
     <string name="log_in">登入</string>
     <string name="update_all">全部更新</string>
@@ -532,7 +532,7 @@
     <string name="extension_updates">擴充套件的更新內容</string>
     <string name="next">下一頁</string>
     <string name="every_3_days">每 3 日</string>
-    <string name="download_queue_size_warning">警告：大量批次下載可能壅塞來源，甚至使其封鎖 Tachiyomi。輕觸以瞭解詳情。</string>
+    <string name="download_queue_size_warning">警告：大量批次下載可能壅塞來源，甚至使其封鎖 Yomu。輕觸以瞭解詳情。</string>
     <string name="confirm_category_deletion_message">這些項目將會被自動移到「預設分類」。</string>
     <string name="manage_category">管理分類</string>
     <plurals name="remove_n_chapters">
@@ -1047,7 +1047,7 @@
     <string name="extension_api_error">無法獲取可用的擴充功能</string>
     <string name="ext_revoke_trust">撤銷信任未知擴充功能</string>
     <string name="extension_repos">擴充功能儲存庫</string>
-    <string name="action_add_repo_message">新增額外的 Tachiyomi 儲存庫。這應該是一個以 「index.min.json」 結尾的網址</string>
+    <string name="action_add_repo_message">新增額外的 Yomu 儲存庫。這應該是一個以 「index.min.json」 結尾的網址</string>
     <string name="error_repo_exists">此儲存庫已存在！</string>
     <string name="delete_repo_confirmation">您確定要刪除儲存庫 「%s」 嗎？</string>
     <plurals name="num_repos">

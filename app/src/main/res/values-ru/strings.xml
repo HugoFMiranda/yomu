@@ -796,7 +796,7 @@
     <string name="when_grouping_by_sources_tags">При группировке библиотеки по источникам, статусу, и т.д.</string>
     <string name="move_dynamic_to_bottom">Переместить вниз свёрнутые категории</string>
     <string name="clear_filters">Сбросить фильтры</string>
-    <string name="webview_is_required">Для Tachiyomi необходим WebView</string>
+    <string name="webview_is_required">Для Yomu необходим WebView</string>
     <string name="disabled">Отключено</string>
     <string name="doh">DNS по HTTPS</string>
     <string name="pauses_reading_history">Приостанавливает историю чтения</string>
@@ -965,7 +965,7 @@
     <string name="classic_blue">Классический Синий</string>
     <string name="lime_time">Время Лайма</string>
     <string name="save_chapters_as_cbz">Сохранить как архив CBZ</string>
-    <string name="download_queue_size_warning">Предупреждение: Большое количество загрузок может привести к замедлению работы источников и/или блокировке Tachiyomi. Нажмите для подробностей.</string>
+    <string name="download_queue_size_warning">Предупреждение: Большое количество загрузок может привести к замедлению работы источников и/или блокировке Yomu. Нажмите для подробностей.</string>
     <string name="every_3_days">Каждые 3 дня</string>
     <string name="publishing_finished">Публикация завершена</string>
     <string name="cancelled">Отменено</string>
@@ -1160,7 +1160,7 @@
     <string name="url_not_set_click_again">Не задан URL-адрес репозитория. Измените его</string>
     <string name="extension_api_error">Не удалось получить доступные расширения</string>
     <string name="action_add_repo">Добавить репозиторий</string>
-    <string name="action_add_repo_message">Добавьте дополнительные репозитории в Tachiyomi. Это должен быть URL-адрес, заканчивающийся на «index.min.json»</string>
+    <string name="action_add_repo_message">Добавьте дополнительные репозитории в Yomu. Это должен быть URL-адрес, заканчивающийся на «index.min.json»</string>
     <string name="extension_repos">Репозитории расширений</string>
     <plurals name="num_repos">
         <item quantity="one">%d репозиторий</item>

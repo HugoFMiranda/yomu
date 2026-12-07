@@ -231,7 +231,7 @@
     <string name="untrusted_extension">Niet vertrouwde extensie</string>
     <string name="untrusted_extension_message">Deze extensie is door een niet vertrouwd certificaat ondertekend en is niet geactiveerd.
 \n
-\nEen kwaadaardige extensie zou alle log-in gegevens kunnen uitlezen in Tachiyomi of arbitraire code uit kunnen voeren.
+\nEen kwaadaardige extensie zou alle log-in gegevens kunnen uitlezen in Yomu of arbitraire code uit kunnen voeren.
 \n
 \nDoor dit certificaat te vertrouwen accepteer je deze risico\'s.</string>
     <string name="version_">Versie: %1$s</string>
@@ -725,7 +725,7 @@
     <string name="label_global_search">Globaal zoeken</string>
     <string name="search_">%1$s zoeken</string>
     <string name="clear_filters">Filters wissen</string>
-    <string name="webview_is_required">WebView is vereist voor Tachiyomi</string>
+    <string name="webview_is_required">WebView is vereist voor Yomu</string>
     <string name="automatic_removal">Automatische verwijdering</string>
     <string name="couldnt_download_low_space">Kon hoofdstukken niet downloaden omdat er te weinig opslagruimte is</string>
     <string name="disabled">Uitgeschakeld</string>
@@ -893,7 +893,7 @@
     <string name="theme_buttons_based_on_cover">Themaknoppen gebaseerd op de omslag</string>
     <string name="ext_installer_shizuku_stopped">Shizuku wordt niet uitgevoerd</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Installeer en start Shizuku om deze als extensie-installatieprogramma te gebruiken.</string>
-    <string name="download_queue_size_warning">Waarschuwing: grote bulk downloads kunnen leiden tot trager werkende bronnen en/of Tachiyomi blokkeren</string>
+    <string name="download_queue_size_warning">Waarschuwing: grote bulk downloads kunnen leiden tot trager werkende bronnen en/of Yomu blokkeren</string>
     <string name="every_3_days">Iedere 3 dagen</string>
     <string name="classic_blue">Klassiek Blauw</string>
     <string name="lime_time">Limoen Groen</string>

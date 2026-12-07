@@ -229,7 +229,7 @@
     <string name="restore_content_full">Dati no dublējuma faila būs atjaunoti.
 \n
 \nJums būs nepieciešams instalēt jebkādus trūkstošos paplašinājumus un pēc tam pieslēgties izsekošanas pakalpojumiem.</string>
-    <string name="webview_is_required">Tachiyomi ir nepieciešams WebView</string>
+    <string name="webview_is_required">Yomu ir nepieciešams WebView</string>
     <string name="name">Nosaukums</string>
     <string name="ascending">Augoši</string>
     <string name="descending">Dilstoši</string>
@@ -238,7 +238,7 @@
     <string name="all">Visi</string>
     <string name="untrusted_extension_message">Šis paplašinājums tika parakstīts ar neuzticamu sertifikātu, un tas netika aktivizēts.
 \n
-\nĻaunprātīgs paplašinājums var nolasīt visus pieteikšanās akreditācijas datus, kas saglabāti Tachiyomi, vai izpildīt patvaļīgu kodu.
+\nĻaunprātīgs paplašinājums var nolasīt visus pieteikšanās akreditācijas datus, kas saglabāti Yomu, vai izpildīt patvaļīgu kodu.
 \n
 \nUzticoties šim sertifikātam, jūs piekrītat šiem riskiem.</string>
     <string name="obsolete_extension_message">Šis paplašinājums vairs nav pieejams.</string>
@@ -425,7 +425,7 @@
     <string name="no_chapters_error">Nav atrastu nodaļu</string>
     <string name="remove_from_library">Noņemt no bibliotēkas</string>
     <string name="channel_errors">Kļūdas</string>
-    <string name="download_queue_size_warning">Brīdinājums: liela apjoma lejupielāde var izraisīt to, ka avoti kļūst lēnāki un/vai bloķē Tachiyomi. Pieskarieties, lai uzzinātu vairāk.</string>
+    <string name="download_queue_size_warning">Brīdinājums: liela apjoma lejupielāde var izraisīt to, ka avoti kļūst lēnāki un/vai bloķē Yomu. Pieskarieties, lai uzzinātu vairāk.</string>
     <string name="plan_to_read">Plānoju lasīt</string>
     <string name="source_unsupported">Avots netiek atbalstīts</string>
     <string name="no_results_found">Rezultāti nav atrasti</string>

@@ -97,7 +97,7 @@
     <string name="untrusted_extension">ส่วนขยายที่ไม่น่าเชื่อถือ</string>
     <string name="untrusted_extension_message">ส่วนขยายนี้ลงนามด้วยใบรับรองที่ไม่น่าเชื่อถือและจะไม่ถูกเปิดใช้งาน
 \n
-\nส่วนขยายที่เป็นอันตรายสามารถอ่านข้อมูลการเข้าสู่ระบบที่จัดเก็บไว้ใน Tachiyomi หรือเรียกใช้โค้ดโดยอำเภอใจ
+\nส่วนขยายที่เป็นอันตรายสามารถอ่านข้อมูลการเข้าสู่ระบบที่จัดเก็บไว้ใน Yomu หรือเรียกใช้โค้ดโดยอำเภอใจ
 \n
 \nการเชื่อถือใบรับรองนี้แสดงว่าคุณยอมรับความเสี่ยงเหล่านี้</string>
     <string name="version_">เวอร์ชัน: %1$s</string>
@@ -346,7 +346,7 @@
     <string name="search_settings">การตั้งค่าการค้นหา</string>
     <string name="pauses_reading_history">หยุดประวัติการอ่านชั่วคราว</string>
     <string name="please_update_webview">โปรดอัปเดตแอป WebView เพื่อความเข้ากันได้ที่ดีขึ้น</string>
-    <string name="webview_is_required">Tachiyomi จำเป็นต้องใช้ WebView</string>
+    <string name="webview_is_required">Yomu จำเป็นต้องใช้ WebView</string>
     <string name="name">ชื่อ</string>
     <string name="no_pages_found">ไม่พบหน้า</string>
     <string name="animate_page_transitions">แสดงแอนิเมชั่นเมื่อเปลี่ยนหน้า</string>
@@ -418,7 +418,7 @@
     <string name="chapter_not_found">ไม่พบตอน</string>
     <string name="source_unsupported">ไม่รองรับแหล่งที่มานี้</string>
     <string name="about_dont_kill_my_app">ผู้ผลิตบางรายมีข้อจำกัดเพิ่มเติมของแอปที่ปิดบริการพื้นหลัง เว็บไซต์นี้มีข้อมูลเพิ่มเติมเกี่ยวกับวิธีการแก้ไข</string>
-    <string name="download_queue_size_warning">คำเตือน: การดาวน์โหลดจำนวนมากอาจทำให้แหล่งที่มาทำงานช้าลงและ/หรือปิดกั้น Tachiyomi แตะเพื่อเรียนรู้เพิ่มเติม</string>
+    <string name="download_queue_size_warning">คำเตือน: การดาวน์โหลดจำนวนมากอาจทำให้แหล่งที่มาทำงานช้าลงและ/หรือปิดกั้น Yomu แตะเพื่อเรียนรู้เพิ่มเติม</string>
     <string name="ext_installer_shizuku_unavailable_dialog">ติดตั้งและเริ่ม Shizuku เพื่อใช้ Shizuku เป็นตัวติดตั้งส่วนขยาย</string>
     <string name="help_translate">แปลเป็นภาษาไทยโดย altqx</string>
     <string name="cover_saved">บันทึกปกแล้ว</string>

@@ -242,7 +242,7 @@
     <string name="untrusted_extension">Tiện ích mở rộng không đáng tin cậy</string>
     <string name="untrusted_extension_message">Tiện ích mở rộng này được đăng ký bằng chứng chỉ không đáng tin cậy và chưa được kích hoạt.
 \n
-\nMột tiện ích mở rộng độc hại có thể đọc được bất kỳ thông tin đăng nhập được lưu trữ nào của Tachiyomi hoặc tự ý thay đổi mã nguồn.\t
+\nMột tiện ích mở rộng độc hại có thể đọc được bất kỳ thông tin đăng nhập được lưu trữ nào của Yomu hoặc tự ý thay đổi mã nguồn.\t
 \n
 \nBạn sẽ chấp nhận những rủi ro khi tin tưởng chứng chỉ này.</string>
     <string name="version_">Phiên bản: %1$s</string>
@@ -452,7 +452,7 @@
     <string name="beta">BETA</string>
     <string name="added_to_">Đã thêm vào %1$s</string>
     <string name="add_to_">Thêm vào %1$s</string>
-    <string name="webview_is_required">Tachiyomi yêu cầu phải có Webview</string>
+    <string name="webview_is_required">Yomu yêu cầu phải có Webview</string>
     <plurals name="after_minutes">
         <item quantity="other">Sau %1$s phút</item>
     </plurals>
@@ -905,7 +905,7 @@
     <string name="show_in_sources_and_extensions">Hiển thị trong các danh sách nguồn và tiện ích mở rộng</string>
     <string name="ext_installer_shizuku_stopped">Shizuku đang không chạy</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Cài và chạy Shizuku để sử dụng Shizuku như một trình cài đặt tiện ích mở rộng.</string>
-    <string name="download_queue_size_warning">Cảnh báo: các tải xuống hàng loạt lớn có thể dẫn đến các nguồn trở nên chậm hơn và / hoặc chặn Tachiyomi. Nhấn vào để tìm hiểu thêm.</string>
+    <string name="download_queue_size_warning">Cảnh báo: các tải xuống hàng loạt lớn có thể dẫn đến các nguồn trở nên chậm hơn và / hoặc chặn Yomu. Nhấn vào để tìm hiểu thêm.</string>
     <string name="every_3_days">3 ngày một lần</string>
     <string name="save_chapters_as_cbz">Lưu dưới định dạng CBZ</string>
     <string name="lime_time">Tới Lúc Xanh Mạ</string>

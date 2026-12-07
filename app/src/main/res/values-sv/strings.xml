@@ -91,7 +91,7 @@
     <string name="untrusted_extension">Opålitlig extension</string>
     <string name="untrusted_extension_message">Detta tillägg tecknades med ett otillförlitligt certifikat och var inte aktiverat.
 \n
-\nEtt skadligt tillägg kan läsa inloggningsuppgifter som är lagrade i Tachiyomi eller utföra godtycklig kod.
+\nEtt skadligt tillägg kan läsa inloggningsuppgifter som är lagrade i Yomu eller utföra godtycklig kod.
 \n
 \nGenom att lita på detta certifikat accepterar du dessa risker.</string>
     <string name="version_">Version: %1$s</string>
@@ -729,7 +729,7 @@
     <string name="share_combined_pages">Dela kombinerade sidor</string>
     <string name="pages_">Sidor %1$s</string>
     <string name="clear_filters">Rensa filter</string>
-    <string name="webview_is_required">WebView krävs för Tachiyomi</string>
+    <string name="webview_is_required">WebView krävs för Yomu</string>
     <string name="disabled">Inaktiverad</string>
     <string name="doh">DNS över HTTPS</string>
     <string name="pauses_reading_history">Pausar läshistoriken</string>
@@ -894,7 +894,7 @@
     <string name="ext_installer_shizuku_stopped">Shizuku körs inte</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Installera och starta Shizuku för att använda Shizuku som tilläggsinstallationsprogram.</string>
     <string name="every_3_days">Var 3:e dag</string>
-    <string name="download_queue_size_warning">Varning: stora massnerladdningar kan leda till att källor blir långsamma och/eller blockerar Tachiyomi. Tryck för att få veta mer.</string>
+    <string name="download_queue_size_warning">Varning: stora massnerladdningar kan leda till att källor blir långsamma och/eller blockerar Yomu. Tryck för att få veta mer.</string>
     <string name="classic_blue">Klassisk blå</string>
     <string name="save_chapters_as_cbz">Spara som CBZ-arkiv</string>
     <string name="lime_time">Lime tid</string>

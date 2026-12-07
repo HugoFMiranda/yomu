@@ -90,7 +90,7 @@
     <string name="untrusted_extension">Extensie nesigură</string>
     <string name="untrusted_extension_message">Extensia a fost semnată cu un certificat nesigur și nu a fost activată.
 \n
-\nO extensie periculoasă ar putea citi orice date de logare stocate în Tachiyomi sau executa cod periculos.
+\nO extensie periculoasă ar putea citi orice date de logare stocate în Yomu sau executa cod periculos.
 \n
 \nPrin acordarea încrederii acestui certificat acceptați riscurile menționate.</string>
     <string name="version_">Versiune: %1$s</string>
@@ -563,7 +563,7 @@
     <string name="when_grouping_by_sources_tags">Atunci când se grupează biblioteca în funcție de surse, stare etc.</string>
     <string name="move_dynamic_to_bottom">Mutați categoriile dinamice restrânse în partea de jos</string>
     <string name="preview">Previzualizare</string>
-    <string name="webview_is_required">WebView este necesar pentru Tachiyomi</string>
+    <string name="webview_is_required">WebView este necesar pentru Yomu</string>
     <string name="view_all_updates">Vezi toate actualizările</string>
     <string name="view_history">Vezi istoricul</string>
     <string name="continue_reading">Continuă să citești</string>
@@ -730,7 +730,7 @@
     <string name="not_bookmarked">Fara semn de carte</string>
     <string name="show_outline_around_covers">Pune margini in jurul copertelor</string>
     <string name="notification_size_warning">Actulizarile masive descarca bateria mai rapid si sursele devin mai incete. Apasa pentru mai multe informatii.</string>
-    <string name="download_queue_size_warning">Atentie : actualizarile mari la gramada vor face sursele mai incete si pot/vor bloca Tachiyomi. Apasa pentru mai multe informatii.</string>
+    <string name="download_queue_size_warning">Atentie : actualizarile mari la gramada vor face sursele mai incete si pot/vor bloca Yomu. Apasa pentru mai multe informatii.</string>
     <string name="scanlators">Scanlatori</string>
     <string name="getting_started_guide">Ghidul de inceput</string>
     <string name="local_invalid_format">Format de capitol invalid</string>

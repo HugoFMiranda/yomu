@@ -207,7 +207,7 @@
     <string name="untrusted_extension">Niezaufane rozszerzenie</string>
     <string name="untrusted_extension_message">To rozszerzenie było podpisane niezaufanym certyfikatem i nie zostało aktywowane.
 \n
-\nZłośliwe rozszerzenie może odczytać dane logowania przechowywane w Tachiyomi albo uruchomić złośliwy kod.
+\nZłośliwe rozszerzenie może odczytać dane logowania przechowywane w Yomu albo uruchomić złośliwy kod.
 \n
 \nUfając temu rozszerzeniu akceptujesz to zagrożenie.</string>
     <string name="obsolete_extension_message">To rozszerzenie nie jest już dostępne.</string>
@@ -839,7 +839,7 @@
     <string name="clear_filters">Wyczyść filtry</string>
     <string name="beta">BETA</string>
     <string name="add_to_">Dodaj do %1$s</string>
-    <string name="webview_is_required">WebView jest wymagane dla Tachiyomi</string>
+    <string name="webview_is_required">WebView jest wymagane dla Yomu</string>
     <string name="couldnt_download_low_space">Nie można pobrać rozdziałów z powodu małej ilości miejsca na dysku</string>
     <string name="some_extensions_may_not_update">Niektóre rozszerzenia mogą nie być automatycznie aktualizowanie, jeśli zostały zainstalowane poza tą aplikacją</string>
     <string name="auto_update_extensions">Automatycznie aktualizuj rozszerzenia</string>

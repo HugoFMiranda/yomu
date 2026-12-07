@@ -93,7 +93,7 @@
     <string name="untrusted_extension">Nedôveryhodné rozšírenie</string>
     <string name="untrusted_extension_message">Toto rozšírenie bolo podpísané nedôveryhodným certifikátom a nebolo aktivované.
 \n
-\nŠkodlivé rozšírenie môže čítať všetky prihlasovacie údaje uložené v Tachiyomi alebo spúšťať ľubovoľný kód.
+\nŠkodlivé rozšírenie môže čítať všetky prihlasovacie údaje uložené v Yomu alebo spúšťať ľubovoľný kód.
 \n
 \nDôverovaním tohto certifikátu akceptujete tieto riziká.</string>
     <string name="version_">Verzia: %1$s</string>
@@ -466,7 +466,7 @@
     <string name="confirm_manga_add_duplicate">V knižnici máte položku s rovnakým názvom, ale z iného zdroja (%1$s).
 \n
 \nChcete ešte pokračovať\?</string>
-    <string name="download_queue_size_warning">Upozornenie: Veľké hromadné sťahovanie môže viesť k spomaleniu zdrojov a/alebo blokovaniu Tachiyomi. Klepnutím sa dozviete viac.</string>
+    <string name="download_queue_size_warning">Upozornenie: Veľké hromadné sťahovanie môže viesť k spomaleniu zdrojov a/alebo blokovaniu Yomu. Klepnutím sa dozviete viac.</string>
     <string name="skipped_reason_completed">Preskočené, pretože séria je dokončená</string>
     <string name="skipped_reason_not_caught_up">Preskočené, pretože obsahuje neprečítané kapitoly</string>
     <string name="add_x_to">Pridať %1$s do…</string>
@@ -553,7 +553,7 @@
     <string name="log_out_from_">Odhlásiť sa z %1$s\?</string>
     <string name="successfully_logged_out">Teraz ste odhlásení</string>
     <string name="move_series_to_top">Presunúť sériu na začiatok</string>
-    <string name="webview_is_required">WebView je potrebné pre Tachiyomi</string>
+    <string name="webview_is_required">WebView je potrebné pre Yomu</string>
     <string name="save_chapters_as_cbz">Uložiť ako archív CBZ</string>
     <string name="actions">Akcie</string>
     <string name="previous_page">Predchádzajúca strana</string>

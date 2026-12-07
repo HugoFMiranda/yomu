@@ -91,7 +91,7 @@
     <string name="untrusted_extension">Estensione non afidàbile</string>
     <string name="untrusted_extension_message">Custa estensione est istada firmada cun unu tzertificadu chi no est afidàbile e no est istada ativada.
 \n
-\nUn\'estensione mala diat pòdere lèghere totu sas informatziones de atzessu sarvadas in Tachiyomi o fàghere eseguire còdighe arbitràriu.
+\nUn\'estensione mala diat pòdere lèghere totu sas informatziones de atzessu sarvadas in Yomu o fàghere eseguire còdighe arbitràriu.
 \n
 \nPonende fidùtzia in custu tzertificadu atzetas custos arriscos.</string>
     <string name="version_">Versione: %1$s</string>
@@ -729,7 +729,7 @@
     <string name="label_global_search">Chirca globale</string>
     <string name="search_">Chirca %1$s</string>
     <string name="clear_filters">Isbòida sos filtros</string>
-    <string name="webview_is_required">Pro Tachiyomi b\'at bisòngiu de WebView</string>
+    <string name="webview_is_required">Pro Yomu b\'at bisòngiu de WebView</string>
     <string name="couldnt_download_low_space">Iscarrigamentu de sos capìtulos fallidu pro neghe de su pagu ispàtziu lìberu in su discu</string>
     <string name="disabled">Disabilitadu</string>
     <string name="doh">DNS pro mèdiu de HTTPS</string>
@@ -893,7 +893,7 @@
     <string name="show_outline_around_covers">Ammustra sos oros de sas coberteddas</string>
     <string name="ext_installer_shizuku_stopped">Shizuku no est in esecutzione</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Installa e avia Shizuku pro l\'impreare comente installadore de estensiones.</string>
-    <string name="download_queue_size_warning">Dae cara: sos iscarrigamentos de massa mannos diant pòdere rallentare sas fontes e/o blocare Tachiyomi. Toca pro nde ischire de prus.</string>
+    <string name="download_queue_size_warning">Dae cara: sos iscarrigamentos de massa mannos diant pòdere rallentare sas fontes e/o blocare Yomu. Toca pro nde ischire de prus.</string>
     <string name="every_3_days">Cada 3 dies</string>
     <string name="classic_blue">Biaitu clàssicu</string>
     <string name="lime_time">Tempus de lime</string>

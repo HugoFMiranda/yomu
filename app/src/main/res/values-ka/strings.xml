@@ -323,7 +323,7 @@
     <string name="always">ყოველთვის</string>
     <string name="always_ask">ყოველთვის მკითხე</string>
     <string name="please_update_webview">გთხოვთ განაახლოთ WebView აპლიკაცია უკეთესი თავსებდობისთვის</string>
-    <string name="webview_is_required">WebView არის აუცილებელი Tachiyomi-ს სამუშაოდ</string>
+    <string name="webview_is_required">WebView არის აუცილებელი Yomu-ს სამუშაოდ</string>
     <string name="automatic">ავტომატური</string>
     <string name="back">უკან</string>
     <string name="install">დაინსტალირება</string>

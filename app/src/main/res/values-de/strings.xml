@@ -192,7 +192,7 @@
     <string name="untrusted_extension">Nicht vertrauenswürdige Erweiterung</string>
     <string name="untrusted_extension_message">Diese Erweiterung ist mit einem nicht vertrauenswürdigen Zertifikat unterschrieben und wurde nicht aktiviert.
 \n
-\nEine bösartige Erweiterung könnte in Tachiyomi gespeicherte Anmeldedaten auslesen oder einen schädlichen Code ausführen.
+\nEine bösartige Erweiterung könnte in Yomu gespeicherte Anmeldedaten auslesen oder einen schädlichen Code ausführen.
 \n
 \nDurch das Vertrauen dieses Zertifikats akzeptierst du diese Risiken.</string>
     <string name="obsolete_extension_message">Diese Erweiterung ist nicht länger verfügbar.</string>
@@ -931,7 +931,7 @@
     <string name="ext_installer_shizuku_unavailable_dialog">Installiere und starte Shizuku, um Shizuku als Installationsprogramm für Erweiterungen zu verwenden.</string>
     <string name="classic_blue">Klassisches Blau</string>
     <string name="lime_time">Limettenzeit</string>
-    <string name="download_queue_size_warning">Achtung: Große Downloads könnten dazu führen, dass Quellen langsamer werden und/oder Tachiyomi blockieren. Tippe, um mehr zu erfahren.</string>
+    <string name="download_queue_size_warning">Achtung: Große Downloads könnten dazu führen, dass Quellen langsamer werden und/oder Yomu blockieren. Tippe, um mehr zu erfahren.</string>
     <string name="every_3_days">Alle 3 Tage</string>
     <string name="save_chapters_as_cbz">Als CBZ-Archiv speichern</string>
     <string name="cancelled">Abgebrochen</string>

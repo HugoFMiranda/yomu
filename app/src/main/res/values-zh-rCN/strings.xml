@@ -91,7 +91,7 @@
     <string name="untrusted_extension">插件未受信任</string>
     <string name="untrusted_extension_message">此插件的证书不可信且尚未启用。
 \n
-\n恶意插件能读取储存在Tachiyomi 中的任何登录凭据或执行任意代码。
+\n恶意插件能读取储存在Yomu 中的任何登录凭据或执行任意代码。
 \n
 \n信任这个证书即代表你愿意承担上述风险。</string>
     <string name="version_">版本: %1$s</string>
@@ -711,7 +711,7 @@
     <string name="pages_">%1$s页</string>
     <string name="remove_crop">移除裁剪</string>
     <string name="clear_filters">清除筛选</string>
-    <string name="webview_is_required">Tachiyomi需要WebView才能运行</string>
+    <string name="webview_is_required">Yomu需要WebView才能运行</string>
     <string name="disabled">关闭</string>
     <string name="doh">DNS over HTTPS</string>
     <string name="pauses_reading_history">暂停阅读历史记录</string>
@@ -875,7 +875,7 @@
     <string name="lime_time">石灰时代</string>
     <string name="classic_blue">经典蓝</string>
     <string name="every_3_days">每3天</string>
-    <string name="download_queue_size_warning">警告：批量下载可能导致图源变慢，甚至会使得它们屏蔽 Tachiyomi。点击了解详情。</string>
+    <string name="download_queue_size_warning">警告：批量下载可能导致图源变慢，甚至会使得它们屏蔽 Yomu。点击了解详情。</string>
     <string name="save_chapters_as_cbz">保存为CBZ存档</string>
     <string name="update_tracking_scoring_type">更新%1$s的评分类型</string>
     <string name="scoring_type_updated">已更新评分类型</string>

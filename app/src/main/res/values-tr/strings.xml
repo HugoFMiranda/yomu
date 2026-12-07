@@ -727,7 +727,7 @@
     <string name="enable">Etkinleştir</string>
     <string name="change">Değiştir</string>
     <string name="clear_filters">Filtreleri temizle</string>
-    <string name="webview_is_required">WebView, Tachiyomi için gereklidir</string>
+    <string name="webview_is_required">WebView, Yomu için gereklidir</string>
     <string name="disabled">Devre dışı</string>
     <string name="doh">HTTPS üzerinden DNS</string>
     <string name="pauses_reading_history">Okuma geçmişini duraklatır</string>
@@ -892,7 +892,7 @@
     <string name="ext_installer_shizuku_stopped">Shizuku çalışmıyor</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Uzantı kurucusu olarak kullanmak için Shizuku\'yu kurun ve başlatın.</string>
     <string name="every_3_days">Her 3 günde</string>
-    <string name="download_queue_size_warning">Uyarı: Büyük toplu indirmeler kaynakların yavaşlamasına ve/veya Tachiyomi\'yi engellemesine neden olabilir. Daha çok öğrenmek için dokunun.</string>
+    <string name="download_queue_size_warning">Uyarı: Büyük toplu indirmeler kaynakların yavaşlamasına ve/veya Yomu\'yi engellemesine neden olabilir. Daha çok öğrenmek için dokunun.</string>
     <string name="lime_time">Limon Zamanı</string>
     <string name="save_chapters_as_cbz">CBZ arşivi olarak kaydet</string>
     <string name="classic_blue">Klasik Mavi</string>
@@ -1082,7 +1082,7 @@
     <string name="delete_repo_confirmation">\"%s\" deposunu silmek istiyor musunuz?</string>
     <string name="url_not_set_click_again">Depo URL\'si ayarlanmadı, lütfen URL\'yi düzenleyin</string>
     <string name="open_source_repo">Açık kaynaklı depo</string>
-    <string name="action_add_repo_message">Tachiyomi\'ye ek depolar ekleyin. Bu, \"index.min.json\" ile biten bir URL olmalıdır</string>
+    <string name="action_add_repo_message">Yomu\'ye ek depolar ekleyin. Bu, \"index.min.json\" ile biten bir URL olmalıdır</string>
     <string name="extension_repos">Uzantı depoları</string>
     <string name="error_repo_exists">Bu depo zaten var!</string>
     <string name="snack_repo_deleted">Depo silindi</string>

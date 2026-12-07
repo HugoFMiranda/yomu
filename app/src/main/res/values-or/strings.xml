@@ -102,7 +102,7 @@
     <string name="failed_to_update_cover">ମଲାଟ ଅପଡେଟ୍ କରିବାରେ ବିଫଳ ହେଲା</string>
     <string name="rereading">ପୁଣି ପଢ଼ୁଛନ୍ତି</string>
     <string name="type">ପ୍ରକାର</string>
-    <string name="webview_is_required">Tachiyomi ପାଇଁ WebView ଆବଶ୍ୟକ ଅଟେ</string>
+    <string name="webview_is_required">Yomu ପାଇଁ WebView ଆବଶ୍ୟକ ଅଟେ</string>
     <string name="downloading_progress">ଡାଉନଲୋଡ୍ ହେଉଛି (%1$d/%2$d)</string>
     <string name="undo">ପୂର୍ବବତ୍</string>
     <string name="use_image_as_cover">ଏଇ ପ୍ରତିଛବିଟିକୁ ମଲାଟ ଚିତ୍ରକଳା ଭାବରେ ବ୍ୟବହାର କରିବେ କି\?</string>
