@@ -93,9 +93,9 @@ project's kotlinc version.
 
 ## SDK levels
 
-`compileSdk` is 36 because `okhttp-android` 5.4.0 refuses to be consumed by a
-project compiling against less (AAR metadata check, hard failure). AGP 8.9.3
-predates API 36, so `android.suppressUnsupportedCompileSdk=36` is set in
+`compileSdk` is 37 because `okhttp-android` 5.5.1 refuses to be consumed by a
+project compiling against less (AAR metadata check, hard failure; 5.4.0 needed
+36). AGP 8.9.3 predates API 37, so `android.suppressUnsupportedCompileSdk=37` is set in
 `gradle.properties`. `targetSdk` is still 34 — raising it opts into new
 runtime behavior and is a separate, riskier change. Mihon is on 37/36 with
 AGP 9.
