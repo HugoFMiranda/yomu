@@ -31,7 +31,8 @@ open class TriStateItem(val filter: Filter.TriState) : AbstractFlexibleItem<TriS
             Filter.TriState.STATE_IGNORE -> TriStateCheckBox.State.UNCHECKED
             Filter.TriState.STATE_INCLUDE -> TriStateCheckBox.State.CHECKED
             Filter.TriState.STATE_EXCLUDE -> TriStateCheckBox.State.IGNORE
-            else -> throw Exception("Unknown state")
+            // An extension can hand out any Int, show it unchecked rather than crash the filter sheet
+            else -> TriStateCheckBox.State.UNCHECKED
         }
 
         view.setOnCheckedChangeListener { _, state ->
