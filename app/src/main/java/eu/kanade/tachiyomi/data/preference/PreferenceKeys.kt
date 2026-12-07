@@ -239,4 +239,6 @@ object PreferenceKeys {
     const val chaptersDescAsDefault = "chapters_desc_as_default"
 
     const val verboseLogging = "verbose_logging"
+
+    const val redactSensitiveHeaders = "redact_sensitive_headers"
 }

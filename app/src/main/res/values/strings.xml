@@ -849,6 +849,8 @@
     <string name="clear_crash_logs">Clear crash logs</string>
     <string name="clears_error_logs">Deletes the saved crash log file</string>
     <string name="verbose_logging">Verbose logging</string>
+    <string name="redact_sensitive_headers">Redact sensitive headers</string>
+    <string name="redact_sensitive_headers_summary">Hide logins and cookies in the network log. Keep it on if you share your crash log with anyone</string>
     <string name="verbose_logging_summary">Log network requests and their timings to the crash log. Slows the app down slightly; only turn it on to diagnose a problem</string>
     <string name="crash_log_cleared">Crash logs cleared</string>
     <string name="crash_log_already_clear">No crash logs to clear</string>

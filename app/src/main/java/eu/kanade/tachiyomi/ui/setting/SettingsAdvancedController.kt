@@ -117,6 +117,18 @@ class SettingsAdvancedController : SettingsController() {
             }
         }
 
+        switchPreference {
+            key = PreferenceKeys.redactSensitiveHeaders
+            titleRes = R.string.redact_sensitive_headers
+            summaryRes = R.string.redact_sensitive_headers_summary
+            defaultValue = true
+
+            onChange {
+                activity?.toast(R.string.requires_app_restart)
+                true
+            }
+        }
+
         preference {
             key = "debug_info"
             titleRes = R.string.pref_debug_info

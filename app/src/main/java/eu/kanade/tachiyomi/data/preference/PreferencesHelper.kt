@@ -465,6 +465,8 @@ class PreferencesHelper(val context: Context) {
 
     fun verboseLogging() = flowPrefs.getBoolean(Keys.verboseLogging, false)
 
+    fun redactSensitiveHeaders() = flowPrefs.getBoolean(Keys.redactSensitiveHeaders, true)
+
     fun defaultUserAgent() = flowPrefs.getString("default_user_agent", NetworkHelper.DEFAULT_USER_AGENT)
 
     fun showSeriesInShortcuts() = prefs.getBoolean(Keys.showSeriesInShortcuts, true)

@@ -191,6 +191,11 @@ class ExtensionManager(
     fun getStubSource(id: Long) = availableSources[id]
 
     /**
+     * The icon a repo's v2 index advertises, known once extensions have been fetched from it.
+     */
+    fun getRepoIconUrl(repoBaseUrl: String): String? = api.getRepoIconUrl(repoBaseUrl)
+
+    /**
      * Sets the update field of the installed extensions with the given [availableExtensions].
      *
      * @param availableExtensions The list of extensions given by the [api].
