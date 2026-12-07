@@ -11,6 +11,7 @@ import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.core.graphics.ColorUtils
+import androidx.core.net.toUri
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -18,6 +19,8 @@ import eu.kanade.tachiyomi.util.system.WebViewClientCompat
 import eu.kanade.tachiyomi.util.system.extensionIntentForText
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.openInBrowser
+import eu.kanade.tachiyomi.util.system.setUserAgent
+import eu.kanade.tachiyomi.util.system.toWebViewHeaders
 import eu.kanade.tachiyomi.util.system.toast
 import timber.log.Timber
 import uy.kohesive.injekt.injectLazy
@@ -64,15 +67,18 @@ open class WebViewActivity : BaseWebViewActivity() {
             var headers = emptyMap<String, String>()
             (sourceManager.get(intent.extras!!.getLong(SOURCE_KEY)) as? HttpSource)?.let { source ->
                 try {
-                    headers = source.headers.toMultimap().mapValues { it.value.getOrNull(0) ?: "" }
+                    headers = source.headers.toWebViewHeaders()
                 } catch (e: Exception) {
                     Timber.e(e, "Failed to build headers")
                 }
             }
+            // Only send source headers to the source itself
+            val headersHost = url.toUri().host
 
-            headers["user-agent"]?.let {
-                binding.webview.settings.userAgentString = it
-            }
+            // Header names keep the source's case, e.g. "User-Agent"
+            headers.entries
+                .firstOrNull { it.key.equals("User-Agent", ignoreCase = true) }
+                ?.let { binding.webview.setUserAgent(it.value) }
 
             binding.webview.webViewClient = object : WebViewClientCompat() {
                 override fun shouldOverrideUrlCompat(view: WebView, url: String): Boolean {
@@ -80,6 +86,8 @@ open class WebViewActivity : BaseWebViewActivity() {
                     if (url.startsWith("blob:http")) {
                         return false
                     }
+
+                    if (url.toUri().host != headersHost) return false
 
                     // Continue with request, but with custom headers
                     view.loadUrl(url, headers)

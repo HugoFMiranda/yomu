@@ -137,6 +137,11 @@ before it's installed, and an installed extension is only offered updates
 from repos whose key it's signed with. Unlike Mihon, repos that publish no
 key at all (bare `index.min.json`) are still accepted, unchecked.
 
+`CloudflareInterceptor` follows Mihon's, except the challenge-event bridge:
+Mihon uses an isolated JS world (androidx.webkit 1.18); we're on 1.14, so it
+uses an origin-scoped `addWebMessageListener`, falling back to
+`addJavascriptInterface`. Revisit if webkit gets bumped.
+
 ## Rebrand in progress
 
 Full plan, file-by-file, in `REBRAND_PLAN.md`. Read it before doing any
