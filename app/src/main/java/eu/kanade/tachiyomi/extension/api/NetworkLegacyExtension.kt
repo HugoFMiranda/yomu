@@ -18,7 +18,7 @@ data class NetworkLegacyExtension(
     val nsfw: Int,
     val sources: List<Extension.AvailableSource>?,
 ) {
-    fun toAvailableExtension(repoUrl: String): Extension.Available {
+    fun toAvailableExtension(repoUrl: String, signingKey: String?): Extension.Available {
         return Extension.Available(
             name = name.substringAfter("Tachiyomi: "),
             pkgName = pkg,
@@ -31,6 +31,7 @@ data class NetworkLegacyExtension(
             iconUrl = "$repoUrl/icon/$pkg.png",
             sources = sources ?: emptyList(),
             repoUrl = repoUrl,
+            signingKey = signingKey,
         )
     }
 }

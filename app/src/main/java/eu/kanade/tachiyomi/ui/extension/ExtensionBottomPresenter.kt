@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.InstalledExtensionsOrder
+import eu.kanade.tachiyomi.extension.model.findUpdateCandidate
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.ui.migration.BaseMigrationPresenter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -243,7 +244,7 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
 
     fun updateExtension(extension: Extension.Installed) {
         val availableExt =
-            extensionManager.availableExtensionsFlow.value.find { it.pkgName == extension.pkgName } ?: return
+            extension.findUpdateCandidate(extensionManager.availableExtensionsFlow.value) ?: return
         installExtension(availableExt)
     }
 
@@ -259,7 +260,7 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
         ExtensionInstallerJob.start(
             context,
             extensions.mapNotNull { extension ->
-                extensionManager.availableExtensionsFlow.value.find { it.pkgName == extension.pkgName }
+                extension.findUpdateCandidate(extensionManager.availableExtensionsFlow.value)
             },
         )
     }

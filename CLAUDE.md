@@ -131,6 +131,12 @@ the combined `Source.getMangaUpdate` API (its default bridges old suspend/
 Rx extensions). When touching this area, port from Mihon rather than
 patching legacy J2K code. ExtensionManager/Installer UI flows remain J2K.
 
+Repo signing keys (from the v2 store index, else `repo.json` meta) are
+enforced like Mihon: a downloaded apk must be signed with its repo's key
+before it's installed, and an installed extension is only offered updates
+from repos whose key it's signed with. Unlike Mihon, repos that publish no
+key at all (bare `index.min.json`) are still accepted, unchecked.
+
 ## Rebrand in progress
 
 Full plan, file-by-file, in `REBRAND_PLAN.md`. Read it before doing any

@@ -77,7 +77,10 @@ data class NetworkExtensionStore(
     }
 }
 
-fun NetworkExtensionStore.ExtensionList.toAvailableExtensions(repoUrl: String): List<Extension.Available> {
+fun NetworkExtensionStore.ExtensionList.toAvailableExtensions(
+    repoUrl: String,
+    signingKey: String?,
+): List<Extension.Available> {
     return extensions.map { extension ->
         val langs = extension.sources.map { it.language }.toSet()
         Extension.Available(
@@ -99,6 +102,7 @@ fun NetworkExtensionStore.ExtensionList.toAvailableExtensions(repoUrl: String): 
                 )
             },
             repoUrl = repoUrl,
+            signingKey = signingKey,
         )
     }
 }
