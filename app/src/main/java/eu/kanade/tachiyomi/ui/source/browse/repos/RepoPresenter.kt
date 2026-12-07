@@ -24,8 +24,8 @@ class RepoPresenter(
      * List containing repos.
      */
     private var repos: Set<String>
-        get() = preferences.extensionRepos().get().map { "$it$INDEX_SUFFIX" }.sorted().toSet()
-        set(value) = preferences.extensionRepos().set(value.map { it.removeSuffix(INDEX_SUFFIX) }.toSet())
+        get() = preferences.extensionRepos().get().map { "$it/index.min.json" }.sorted().toSet()
+        set(value) = preferences.extensionRepos().set(value.map { it.removeSuffix("/index.min.json") }.toSet())
 
     /**
      * Called when the presenter is created.
@@ -116,6 +116,5 @@ class RepoPresenter(
         private val repoRegex = """^https://.*/index\.min\.json$""".toRegex()
         private val githubRepoRegex = """https://(?:raw.githubusercontent.com|github.com)/(.+?)/(.+?)/.+""".toRegex()
         const val CREATE_REPO_ITEM = "create_repo"
-        const val INDEX_SUFFIX = "/index.min.json"
     }
 }
