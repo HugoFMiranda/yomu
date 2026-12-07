@@ -60,7 +60,7 @@
     <string name="cover_only_grid">רשת רק של הכריכות</string>
     <string name="badges">תגים</string>
     <string name="new_chapters_found">נמצאו פרקים חדשים</string>
-    <string name="download_queue_size_warning">אזהרה: הורדות גדולות עלולות לגרום להאטה במקורות ו/או לחסימת Tachiyomi. לחץ כדי ללמוד עוד.</string>
+    <string name="download_queue_size_warning">אזהרה: הורדות גדולות עלולות לגרום להאטה במקורות ו/או לחסימת Yomu. לחץ כדי ללמוד עוד.</string>
     <string name="notification_update_skipped">%1$d עדכונים דולגו</string>
     <string name="skipped_reason_completed">דולג בגלל שהסדרה נגמרה</string>
     <string name="skipped_reason_not_caught_up">דולג בגלל שיש פרקים שלא נקראו</string>
@@ -101,7 +101,7 @@
     <string name="untrusted_extension">תוסף לא מאומת</string>
     <string name="untrusted_extension_message">תוסף זה נחתם עם אישור לא מהימן ולא הופעל.
 \n
-\nתוסף זדוני יכול לקרוא את אישורי ההתחברות המאוחסנים ב-Tachiyomi או להריץ קוד שרירותי.
+\nתוסף זדוני יכול לקרוא את אישורי ההתחברות המאוחסנים ב-Yomu או להריץ קוד שרירותי.
 \n
 \nעל ידי אמון באישור זה אתה מקבל סיכונים אלה.</string>
     <string name="obsolete_extension_message">תוסף זה אינו זמין עוד.</string>
@@ -344,7 +344,7 @@
     <string name="select_backup_file">בחר קובץ גיבוי</string>
     <string name="failed_to_bypass_cloudflare">עקיפה של Cloudflare נכשלה</string>
     <string name="please_update_webview">אנא עדכן את אפליקציית WebView לקבלת תאימות טובה יותר</string>
-    <string name="webview_is_required">WebView נצרך ל-Tachiyomi</string>
+    <string name="webview_is_required">WebView נצרך ל-Yomu</string>
     <string name="add">הוסף</string>
     <string name="all">הכל</string>
     <string name="alphabetically">אלפביתית</string>

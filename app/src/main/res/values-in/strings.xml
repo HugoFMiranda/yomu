@@ -231,7 +231,7 @@
     <string name="untrusted_extension">Ekstensi tidak terpercaya</string>
     <string name="untrusted_extension_message">Ekstensi ini ditanda tangani dengan sertifikat yang tidak terpercaya dan belum diaktifkan.
 \n
-\nSebuah ekstensi berbahaya dapat membaca kredensial login Anda yang tersimpan pada Tachiyomi atau mengeksekusi kode berbahaya.
+\nSebuah ekstensi berbahaya dapat membaca kredensial login Anda yang tersimpan pada Yomu atau mengeksekusi kode berbahaya.
 \n
 \nDengan mempercayai sertifikat ini Anda menyetujui resiko tersebut.</string>
     <string name="version_">Versi: %1$s</string>
@@ -587,7 +587,7 @@
     <string name="group_chapters_together">Kelompokkan bab bersama</string>
     <string name="show_updated_time">Tampilkan waktu pembaruan</string>
     <string name="actions">Tindakan</string>
-    <string name="webview_is_required">WebView diperlukan untuk Tachiyomi</string>
+    <string name="webview_is_required">WebView diperlukan untuk Yomu</string>
     <string name="release_page">Halaman rilisan</string>
     <string name="no_chapters_to_delete">Tidak ada bab untuk dihapus</string>
     <string name="remove_all_downloads">Hapus semua unduhan\?</string>
@@ -872,7 +872,7 @@
     <string name="show_outline_around_covers">Tampilkan garis di sekitar sampul</string>
     <string name="ext_installer_shizuku_stopped">Shizuku tidak berjalan</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Pasang dan mulai Shizuku untuk menggunakan Shizuku sebagai pemasang ekstensi.</string>
-    <string name="download_queue_size_warning">Peringatan: mengunduh dalam jumlah besar bisa menyebabkan sumber menjadi lambat dan/atau memblokir Tachiyomi. Ketuk untuk mempelajari lebih lanjut.</string>
+    <string name="download_queue_size_warning">Peringatan: mengunduh dalam jumlah besar bisa menyebabkan sumber menjadi lambat dan/atau memblokir Yomu. Ketuk untuk mempelajari lebih lanjut.</string>
     <string name="every_3_days">Tiap 3 hari</string>
     <string name="save_chapters_as_cbz">Simpan sebagai arsip CBZ</string>
     <string name="classic_blue">Biru Klasik</string>

@@ -241,7 +241,7 @@
     <string name="download_badge">Last ned merker</string>
     <string name="untrusted_extension_message">Denne utvidelsen ble signert med et usikkert sertifikat, og ble dermed ikke aktivert
 \n
-\nEn skadelig utvidelse kan lese innloggingsdetaljer lagret i Tachiyomi, eller kjøre ukjent kode.
+\nEn skadelig utvidelse kan lese innloggingsdetaljer lagret i Yomu, eller kjøre ukjent kode.
 \n
 \nVed å godta dette sertifikatet aksepterer du overstående risikoer.</string>
     <string name="double_tap_anim_speed">Animasjonshastighet ved dobbelklikk</string>
@@ -869,7 +869,7 @@
     <string name="read_">Lest %1$s</string>
     <string name="last_read_">Sist lest %1$s</string>
     <string name="add_to_">Legg til i %1$s</string>
-    <string name="webview_is_required">WebView kreves for Tachiyomi</string>
+    <string name="webview_is_required">WebView kreves for Yomu</string>
     <string name="delete_downloaded_if_removed_online">Slett nedlastede kapitler hvis kilden har fjernet kapitlet på nett</string>
     <string name="couldnt_download_low_space">Kapitlene kunne ikke lastes ned grunnet begrenset diskplass</string>
     <string name="visit_recents_for_download_queue">Besøk fanen for nylige for å få tilgang til nedlastingskøen. Du kan også dobbelttrykke eller trykke og holde for raskere tilgang.</string>
@@ -903,7 +903,7 @@
     <string name="tracking_info">Enveissynkronisering for å oppdatere kapittelfremdrift i sporingstjenester. Sett opp sporing for individuelle mangaer med sporingsknappen på sidene til mangaene.</string>
     <string name="enhanced_services">Forbedrede tjenester</string>
     <string name="enhanced_tracking_info">Tjenester som gir forbedrede funksjoner for spesifikke ressurser. Det holdes automatisk øye med manga når den legges til i biblioteket ditt.</string>
-    <string name="download_queue_size_warning">Advarsel: store bulknedlastinger kan føre til at kilder blir tregere og/eller blokkerer Tachiyomi. Trykk for å lære mer.</string>
+    <string name="download_queue_size_warning">Advarsel: store bulknedlastinger kan føre til at kilder blir tregere og/eller blokkerer Yomu. Trykk for å lære mer.</string>
     <string name="update_tracking_scoring_type">Oppdater %1$s sin poengtype</string>
     <string name="scoring_type_updated">Poengtype oppdatert</string>
     <string name="could_not_update_scoring_">Kunne ikke oppdatere poengtype: %1$s</string>

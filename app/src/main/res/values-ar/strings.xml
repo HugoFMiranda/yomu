@@ -230,7 +230,7 @@
     <string name="untrusted_extension">إضافة ذات ريبة</string>
     <string name="untrusted_extension_message">هذه اﻹضافة موقَّعة بشهادة ذات ريبة ولم تفعَّل.
 \n
-\nيمكن لأي إضافة خبيثة قراءة بيانات اعتماد تسجيل الدخول المخزَّنة في Tachiyomi أو تنفيذ تعليمات برمجية عشوائية.
+\nيمكن لأي إضافة خبيثة قراءة بيانات اعتماد تسجيل الدخول المخزَّنة في Yomu أو تنفيذ تعليمات برمجية عشوائية.
 \n
 \nأنت تقبل هذه المخاطر إن وثقت بالشهادة.</string>
     <string name="version_">الإصدار: %1$s</string>
@@ -973,7 +973,7 @@
     <string name="theme_buttons_based_on_cover">سَمْ الأزرار حسب الغُلُف</string>
     <string name="show_in_sources_and_extensions">أظهر في قائمة المصادر و الملحقات</string>
     <string name="every_3_days">كل ثلاثة ايام</string>
-    <string name="download_queue_size_warning">تحذير: يمكن أن تؤدِّي التنزيلات كبيرة الحجم والعدد إلى إبطاء المصادر، وقد يُحظر Tachiyomi منها بسبب ذلك. اضغط لمعرفة المزيد۔</string>
+    <string name="download_queue_size_warning">تحذير: يمكن أن تؤدِّي التنزيلات كبيرة الحجم والعدد إلى إبطاء المصادر، وقد يُحظر Yomu منها بسبب ذلك. اضغط لمعرفة المزيد۔</string>
     <string name="ext_installer_shizuku_unavailable_dialog">ثبِّت «شيزوكو» وشغِّله لتستخدمه مثبِّت إضافات.</string>
     <string name="ext_installer_shizuku_stopped">«Shizuku» لا يعمل</string>
     <string name="lime_time">وقت الليمون الأخضر</string>

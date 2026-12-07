@@ -91,7 +91,7 @@
     <string name="untrusted_extension">Ненадійне розширення</string>
     <string name="untrusted_extension_message">Це розширення було підписано ненадійним сертифікатом та не було активовано.
 \n
-\nЗловмисне розширення может зчитувати будь-які облікові дані для входу, що зберігаються в Tachiyomi, або виконувати довільний код.
+\nЗловмисне розширення может зчитувати будь-які облікові дані для входу, що зберігаються в Yomu, або виконувати довільний код.
 \n
 \nДовіряючи цьому сертифікату, ви приймаєте ці ризики.</string>
     <string name="version_">Версія:%1$s</string>
@@ -684,7 +684,7 @@
     <string name="getting_started_guide">Посібник з початку роботи</string>
     <string name="help_translate">Допомогти з перекладом</string>
     <string name="set_as_default">Встановити основним</string>
-    <string name="webview_is_required">WebView необхідний для Tachiyomi</string>
+    <string name="webview_is_required">WebView необхідний для Yomu</string>
     <string name="include_">Включати: %s</string>
     <string name="locked_portrait">Заблокована портретна</string>
     <string name="yotsuba">Йоцуба</string>
@@ -722,7 +722,7 @@
     <string name="channel_errors">Помилки</string>
     <string name="update_all">Оновити все</string>
     <string name="warning">Попередження</string>
-    <string name="download_queue_size_warning">Попередження: великий об\'єм завантажень може призвести до сповільнення роботи джерел та/або блокуванню Tachiyomi.</string>
+    <string name="download_queue_size_warning">Попередження: великий об\'єм завантажень може призвести до сповільнення роботи джерел та/або блокуванню Yomu.</string>
     <string name="every_3_days">Що 3 дні</string>
     <string name="external_storage_permission_notice">Yomu потребує доступу до всіх файлів в Android 11, щоб завантажувати розділи, створювати автоматичні резервні копії та читати особисті серії.
 \n

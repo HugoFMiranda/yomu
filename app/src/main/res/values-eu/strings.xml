@@ -252,7 +252,7 @@
         <item quantity="other">%d kategoriak</item>
     </plurals>
     <string name="display_as">Erakutsi gisa</string>
-    <string name="download_queue_size_warning">Abisua: deskarga handiek iturriak motelagoak izatea eta/edo Tachiyomi blokeatzea ekar dezakete</string>
+    <string name="download_queue_size_warning">Abisua: deskarga handiek iturriak motelagoak izatea eta/edo Yomu blokeatzea ekar dezakete</string>
     <string name="reset_all_chapters_for_this_">Berrezarri %1$s honen kapitulu guztiak</string>
     <string name="no_recent_chapters">Ez dago duela gutxiko kapitulurik</string>
     <string name="previous_chapter">Aurreko kapitulua</string>
@@ -367,7 +367,7 @@
     <string name="select_cover_image">Hautatu azaleko irudia</string>
     <string name="file_picker_error">Ez da aurkitu fitxategiak hautatzeko aplikaziorik</string>
     <string name="please_update_webview">Mesedez, eguneratu WebView aplikazioa bateragarritasun hobea izateko</string>
-    <string name="webview_is_required">WebView beharrezkoa da Tachiyomi-rentzat</string>
+    <string name="webview_is_required">WebView beharrezkoa da Yomu-rentzat</string>
     <string name="select_backup_file">Hautatu babeskopia fitxategia</string>
     <string name="show_unread_badges">Erakutsi irakurri gabeko bereizgarriak</string>
     <string name="restore_content_full">Babeskopia fitxategiko datuak berreskuratu egingo dira.
@@ -383,7 +383,7 @@
     <string name="does_not_prevent_unofficial_nsfw">Honek ez du eragozten ofizialak ez diren edo oker markatutako luzapenek NSFW (18+) edukia aplikazioan erakustea.</string>
     <string name="untrusted_extension_message">Luzapen hau fidagarria ez den ziurtagiri batekin sinatu zen eta ez zen aktibatu.
 \n
-\nLuzapen maltzur batek Tachiyomi-n gordetako saio-hasierako kredentzialak irakur ditzake edo kode arbitrarioa exekutatu.
+\nLuzapen maltzur batek Yomu-n gordetako saio-hasierako kredentzialak irakur ditzake edo kode arbitrarioa exekutatu.
 \n
 \nZiurtagiri honetaz fidatzean, arrisku hauek onartzen dituzu.</string>
     <plurals name="pages_plural">

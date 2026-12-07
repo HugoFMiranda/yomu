@@ -453,7 +453,7 @@
     <string name="disabled">बंद करें</string>
     <string name="show_in_sources_and_extensions">स्रोतों और एक्सटेंशन सूचियों में दिखाएं</string>
     <string name="log_out_from_">%1$s से लॉगआउट करें\?</string>
-    <string name="webview_is_required">WebView के लिए आवश्यक है Tachiyomi</string>
+    <string name="webview_is_required">WebView के लिए आवश्यक है Yomu</string>
     <string name="include_">शामिल करें: %s</string>
     <string name="channel_errors">त्रुटियाँ</string>
     <string name="update_all">सभी अद्यतन करें</string>

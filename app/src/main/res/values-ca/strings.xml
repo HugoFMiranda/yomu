@@ -91,7 +91,7 @@
     <string name="untrusted_extension">Extensió que no és de confiança</string>
     <string name="untrusted_extension_message">Aquesta extensió s’ha signat amb un certificat que no és de confiança i no s’ha activat.
 \n
-\nUna extensió maliciosa podria llegir qualsevol credencial desada al Tachiyomi o executar codi arbitrari.
+\nUna extensió maliciosa podria llegir qualsevol credencial desada al Yomu o executar codi arbitrari.
 \n
 \nSi confieu en aquest certificat, accepteu aquests riscos.</string>
     <string name="version_">Versió: %1$s</string>
@@ -463,7 +463,7 @@
     <string name="hide_notification_content">Amaga el contingut de les notificacions</string>
     <string name="log_out">Tancar sessió</string>
     <string name="log_out_from_">Voleu tancar la sessió a %1$s\?</string>
-    <string name="webview_is_required">El Tachiyomi requereix el WebView</string>
+    <string name="webview_is_required">El Yomu requereix el WebView</string>
     <string name="include_">Inclou: %s</string>
     <string name="name">Nom</string>
     <string name="date_fetched">Data obtinguda</string>
@@ -507,7 +507,7 @@
     <string name="already_in_category">L’element ja és a la categoria</string>
     <string name="restore_miui_warning">És possible que la còpia de seguretat i la restauració no funcionin correctament si l’Optimització del MIUI està desactivada.</string>
     <string name="about_dont_kill_my_app">Alguns fabricants tenen restriccions addicionals per a les aplicacions que finalitzen els serveis en segon pla. Aquest lloc web té més informació de com solucionar-ho.</string>
-    <string name="download_queue_size_warning">Advertència: Les baixades massa grosses poden fer que les fonts es tornin més lentes i/o bloquin el Tachiyomi. Premeu per a obtenir-ne més informació.</string>
+    <string name="download_queue_size_warning">Advertència: Les baixades massa grosses poden fer que les fonts es tornin més lentes i/o bloquin el Yomu. Premeu per a obtenir-ne més informació.</string>
     <plurals name="missing_chapters_warning">
         <item quantity="one">S’ha omès %d capítol. És possible que manqui a la font o que hagi estat filtrat</item>
         <item quantity="many">S’han omès %d capítols. És possible que manquin a la font o que hagin estat filtrats</item>

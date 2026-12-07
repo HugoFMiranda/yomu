@@ -87,7 +87,7 @@
     <string name="untrusted_extension">Nepovjerljivo proširenje</string>
     <string name="untrusted_extension_message">Ovo proširenje potpisano je nepovjerljivim certifikatom i nije aktivirano.
 \n
-\nZlonamjerno proširenje može pročitati sve podatke za prijavu koji su spremljeni u programu Tachiyomi ili izvršiti proizvoljni kod.
+\nZlonamjerno proširenje može pročitati sve podatke za prijavu koji su spremljeni u programu Yomu ili izvršiti proizvoljni kod.
 \n
 \nVjerujući ovom certifikatu, prihvaćaš te rizike.</string>
     <string name="obsolete_extension_message">Ovo proširenje više nije dostupno.</string>
@@ -741,7 +741,7 @@
     <string name="midnight_dusk">Ponoćni sumrak</string>
     <string name="disabled">Deaktivirano</string>
     <string name="clear_filters">Izbriši filtre</string>
-    <string name="webview_is_required">Za Tachiyomi je potreban WebView</string>
+    <string name="webview_is_required">Za Yomu je potreban WebView</string>
     <string name="couldnt_download_low_space">Neuspjelo preuzimanje poglavlja zbog nedovoljno memorije na disku</string>
     <string name="doh">DNS preko HTTPS</string>
     <string name="flat_lime">Limetasta</string>
@@ -916,7 +916,7 @@
     <string name="classic_blue">Klasična plava</string>
     <string name="lime_time">Lime Time</string>
     <string name="every_3_days">Svaka 3 dana</string>
-    <string name="download_queue_size_warning">Upozorenje: velika skupna preuzimanja mogu dovesti do usporavanja izvora i/ili blokiranja Tachiyomija. Za daljnje informacije dodirni.</string>
+    <string name="download_queue_size_warning">Upozorenje: velika skupna preuzimanja mogu dovesti do usporavanja izvora i/ili blokiranja Yomuja. Za daljnje informacije dodirni.</string>
     <string name="save_chapters_as_cbz">Spremi kao CBZ arhivu</string>
     <string name="publishing_finished">Objavljivanje završeno</string>
     <string name="cancelled">Prekinuto</string>

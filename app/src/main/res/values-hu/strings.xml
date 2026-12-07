@@ -272,7 +272,7 @@
     <string name="label_global_search">Globális keresés</string>
     <string name="untrusted_extension_message">Ezt a kiterjesztést nem megbízható tanúsítvánnyal írták alá, és nem lett aktiválva.
 \n
-\nEgy rosszindulatú kiterjesztés elolvashatja a Tachiyomiban tárolt bejelentkezési adatokat, vagy tetszőleges kódot futtathat.
+\nEgy rosszindulatú kiterjesztés elolvashatja a Yomuban tárolt bejelentkezési adatokat, vagy tetszőleges kódot futtathat.
 \n
 \nAz ebben a tanúsítványban való megbízással, elfogadja ezeket a kockázatokat.</string>
     <string name="none">Semmi</string>
@@ -363,7 +363,7 @@
     <string name="invalid_download_location">Érvénytelen letöltési hely</string>
     <string name="custom_location">Egyedi hely</string>
     <string name="download_new_chapters">Új fejezetek letöltése</string>
-    <string name="webview_is_required">A Tachiyomi működéséhez WebView szükséges</string>
+    <string name="webview_is_required">A Yomu működéséhez WebView szükséges</string>
     <string name="automatic">Automatikus</string>
     <string name="bottom">Alsó</string>
     <string name="cover_of_image">Manga borító</string>
@@ -452,7 +452,7 @@
     <string name="clear_history_confirmation">Biztos benne\? Minden előzmény elvész.</string>
     <string name="pref_library_update_manga_restriction">Frissülő elemek kihagyása</string>
     <string name="pref_update_only_started">Még nem lett elindítva</string>
-    <string name="download_queue_size_warning">Figyelmeztetés: a tömeges letöltések a források lelassulásához és/vagy a Tachiyomi leállásához vezethetnek. Koppintson további információért.</string>
+    <string name="download_queue_size_warning">Figyelmeztetés: a tömeges letöltések a források lelassulásához és/vagy a Yomu leállásához vezethetnek. Koppintson további információért.</string>
     <string name="notification_update_error">%1$d frissítés sikertelen</string>
     <string name="notification_update_skipped">%1$d frissítés kihagyva</string>
     <string name="skipped_reason_completed">Átugorva, mivel a sorozat befejeződött</string>

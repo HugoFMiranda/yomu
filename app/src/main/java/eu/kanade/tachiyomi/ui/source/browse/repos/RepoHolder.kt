@@ -11,10 +11,13 @@ import android.view.inputmethod.InputMethodManager
 import androidx.core.content.ContextCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import coil.load
 import eu.davidea.viewholders.FlexibleViewHolder
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.databinding.CategoriesItemBinding
+import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import uy.kohesive.injekt.injectLazy
 
 /**
  * Holder used to display repo items.
@@ -31,6 +34,8 @@ class RepoHolder(view: View, val adapter: RepoAdapter) : FlexibleViewHolder(view
             submitChanges()
         }
     }
+
+    private val extensionManager: ExtensionManager by injectLazy()
 
     private var createRepo = false
     private var regularDrawable: Drawable? = null
@@ -50,6 +55,7 @@ class RepoHolder(view: View, val adapter: RepoAdapter) : FlexibleViewHolder(view
             true
         }
         createRepo = repo == RepoPresenter.CREATE_REPO_ITEM
+        bindIcon(repo)
         if (createRepo) {
             binding.title.text = itemView.context.getString(R.string.action_add_repo)
             binding.title.setTextColor(
@@ -68,6 +74,20 @@ class RepoHolder(view: View, val adapter: RepoAdapter) : FlexibleViewHolder(view
                 adapter.repoItemListener.onLogoClick(flexibleAdapterPosition)
             }
             binding.editText.setText(binding.title.text)
+        }
+    }
+
+    private fun bindIcon(repo: String) {
+        val iconUrl = if (createRepo) {
+            null
+        } else {
+            extensionManager.getRepoIconUrl(repo.removeSuffix(RepoPresenter.INDEX_SUFFIX))
+        }
+        binding.image.isVisible = iconUrl != null
+        if (iconUrl != null) {
+            // The layout tints this view for category labels, which would flatten the icon
+            binding.image.imageTintList = null
+            binding.image.load(iconUrl)
         }
     }
 

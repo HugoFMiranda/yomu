@@ -205,7 +205,7 @@
     <string name="allow_notifications_recommended">Allowing notifications is recommended to keep your library and app up to date.</string>
     <string name="new_chapters_found">New chapters found</string>
     <string name="notification_size_warning">Large updates may lead to increased battery usage and sources becoming slower. Tap to learn more.</string>
-    <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking Tachiyomi. Tap to learn more.</string>
+    <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking Yomu. Tap to learn more.</string>
     <plurals name="for_n_titles">
         <item quantity="one">For %d title</item>
         <item quantity="other">For %d titles</item>
@@ -375,7 +375,7 @@
 
     <!-- Extension Repos -->
     <string name="action_add_repo">Add repo</string>
-    <string name="action_add_repo_message">Add additional repos to Tachiyomi. This should be a URL that ends with \"index.min.json\"</string>
+    <string name="action_add_repo_message">Add additional repos to Yomu. This should be a URL that ends with \"index.min.json\"</string>
     <string name="extension_repos">Extension repos</string>
     <string name="install_from_storage">Install from storage</string>
     <plurals name="num_repos">
@@ -1099,7 +1099,7 @@
     <string name="failed_to_bypass_cloudflare">Cloudflare check failed. Tap "Open in WebView" below to pass it manually</string>
     <string name="please_update_webview">Please update the WebView app for better compatibility</string>
     <!-- Do not translate "WebView" -->
-    <string name="webview_is_required">WebView is required for Tachiyomi</string>
+    <string name="webview_is_required">WebView is required for Yomu</string>
 
     <!-- App widget -->
     <string name="appwidget_updates_description">See your recently updated library entries</string>

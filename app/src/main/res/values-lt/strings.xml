@@ -99,7 +99,7 @@
     <string name="new_version_available">Nauja versija pasiekiama!</string>
     <string name="local">Vietinis</string>
     <string name="total_chapters">Skyrių skaičius</string>
-    <string name="download_queue_size_warning">Įspėjimas: dėl didelių masinių atsisiuntimų šaltiniai gali tapti lėtesni ir (arba) jie blokuoti \"Tachiyomi\". Bakstelėkite , jei norite sužinoti daugiau.</string>
+    <string name="download_queue_size_warning">Įspėjimas: dėl didelių masinių atsisiuntimų šaltiniai gali tapti lėtesni ir (arba) jie blokuoti \"Yomu\". Bakstelėkite , jei norite sužinoti daugiau.</string>
     <plurals name="for_n_titles">
         <item quantity="one">Dėl %d pavadinimo</item>
         <item quantity="few">Dėl %d pavadinimų</item>
@@ -237,7 +237,7 @@
     <string name="file_picker_error">Nerandama failų rinkiklio programos</string>
     <string name="failed_to_bypass_cloudflare">Nepavyko apeiti \"Cloudflare\"</string>
     <string name="please_update_webview">Atnaujinkite „WebView“ programą dėl geresnio suderinamumo</string>
-    <string name="webview_is_required">\"WebView\" reikalingas \"Tachiyomi\"</string>
+    <string name="webview_is_required">\"WebView\" reikalingas \"Yomu\"</string>
     <string name="add">Pridėti</string>
     <string name="alphabetically">Abėcėlės tvarka</string>
     <string name="always">Visada</string>
@@ -409,7 +409,7 @@
     <string name="alpha_initial">A</string>
     <string name="untrusted_extension_message">Šis plėtinys buvo pasirašytas nepatikimu sertifikatu ir nebuvo aktyvuotas.
 \n
-\nPlėtinys, su negeranoriškais ketinimais, gali perskaityti prisijungimo duomenys patalpintus Tachiyomi arba gali paleisti kenkėjišką kodą.
+\nPlėtinys, su negeranoriškais ketinimais, gali perskaityti prisijungimo duomenys patalpintus Yomu arba gali paleisti kenkėjišką kodą.
 \n
 \nJūs priimate šias rizikas pasitikėdami sertifikatu.</string>
     <string name="obsolete_extension_message">Šis plėtinys nebėra prieinamas.</string>

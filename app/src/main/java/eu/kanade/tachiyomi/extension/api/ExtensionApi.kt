@@ -23,6 +23,7 @@ import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 
 internal class ExtensionApi {
@@ -31,6 +32,9 @@ internal class ExtensionApi {
     private val networkService: NetworkHelper by injectLazy()
     private val preferences: PreferencesHelper by injectLazy()
     private val protoBuf = ProtoBuf
+
+    /** Icon each v2 store advertises, by repo base url, as of the last fetch. */
+    private val repoIconUrls = ConcurrentHashMap<String, String>()
 
     suspend fun findExtensions(): List<Extension.Available> {
         return withIOContext {
@@ -96,6 +100,8 @@ internal class ExtensionApi {
             ?: store.extensionListUrl?.let { fetchExtensionList(it) }
             ?: throw Exception("Store index $indexUrl has no extension list")
         val signingKey = store.signingKey.takeIf { it.isNotBlank() } ?: repoSigningKey
+        val iconUrl = store.iconUrl?.takeIf { it.isNotBlank() }
+        if (iconUrl != null) repoIconUrls[repoBaseUrl] = iconUrl else repoIconUrls.remove(repoBaseUrl)
 
         return extensionList.toAvailableExtensions(repoBaseUrl, signingKey)
     }
@@ -162,6 +168,8 @@ internal class ExtensionApi {
             extensionsWithUpdate
         }
     }
+
+    fun getRepoIconUrl(repoBaseUrl: String): String? = repoIconUrls[repoBaseUrl]
 
     fun getApkUrl(extension: ExtensionManager.ExtensionInfo): String {
         return extension.apkUrl

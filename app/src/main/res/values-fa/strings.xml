@@ -443,7 +443,7 @@
     <string name="by_update_date">بر اساس تاریخ آپلود</string>
     <string name="channel_errors">خطاها</string>
     <string name="landscape">افقی</string>
-    <string name="webview_is_required">WebView برای Tachiyomi مورد نیاز است</string>
+    <string name="webview_is_required">WebView برای Yomu مورد نیاز است</string>
     <string name="no_pages_found">صفحه ای یافت نشد</string>
     <string name="name">نام</string>
     <string name="set_as_default">تنظیم به عنوان پیشفرض</string>
@@ -618,7 +618,7 @@
     <string name="hide_unread_badges">نشانه خوانده نشده را مخفی کن</string>
     <string name="notification_size_warning">به روز رسانی های بزرگ ممکن است باعث افزایش مصرف باطری و آهسته تر شدن منابع شود. برای اطلاعات بیشتر لمس کنید.</string>
     <string name="allow_notifications_recommended">برای این که کتابخانه شما همیشه به روز باشد، دست رسی دادن به علان ها پیشنهاد میشود.</string>
-    <string name="download_queue_size_warning">هشدار: حجم زیاد بارگیری ممکن است باعث اهسته تر شدن سرعت ویا مسدود کردن Tachiyomi از منبع شود. برای اطلاعات بیشتر لمس کنید.</string>
+    <string name="download_queue_size_warning">هشدار: حجم زیاد بارگیری ممکن است باعث اهسته تر شدن سرعت ویا مسدود کردن Yomu از منبع شود. برای اطلاعات بیشتر لمس کنید.</string>
     <string name="by_series">بر اساس مجموعه ها</string>
     <string name="skipped_reason_not_always_update">به دلیل این که این مجموعه نیازی به به روز رسانی نداشت رد شد</string>
     <string name="group_chapters_together">چپتر ها را باهم گروه بندی کن</string>
