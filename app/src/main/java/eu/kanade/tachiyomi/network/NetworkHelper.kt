@@ -60,6 +60,10 @@ class NetworkHelper(val context: Context) {
                             // Logged through Timber at WARN so it survives into the crash log dump
                             HttpLoggingInterceptor { Timber.tag("OkHttp").w(it) }.apply {
                                 level = HttpLoggingInterceptor.Level.HEADERS
+                                // The log ends up in shared crash logs, keep logins and sessions out of it
+                                if (preferences.redactSensitiveHeaders().get()) {
+                                    SENSITIVE_HEADERS.forEach { redactHeader(it) }
+                                }
                             },
                         )
                     }
@@ -93,6 +97,8 @@ class NetworkHelper(val context: Context) {
         get() = preferences.defaultUserAgent().get().replace("\n", " ").trim()
 
     companion object {
+        private val SENSITIVE_HEADERS = listOf("Authorization", "Auth", "Cookie", "Set-Cookie")
+
         /** Chrome on Android user agent matching the installed WebView's version, read once per process. */
         val DEFAULT_USER_AGENT: String by lazy { WebViewUtil.getDefaultUserAgent() }
     }
