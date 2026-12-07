@@ -13,6 +13,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runInterruptible
@@ -212,6 +214,8 @@ class HttpPageLoader(
             if (e is CancellationException) {
                 throw e
             }
+            // A cancelled image call fails its read with an IOException, which isn't worth logging
+            currentCoroutineContext().ensureActive()
             Timber.e(e, "Failed to load page ${page.index + 1} of ${chapter.chapter.name}")
         }
     }

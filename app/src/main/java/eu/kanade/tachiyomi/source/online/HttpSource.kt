@@ -15,6 +15,10 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.lang.getUrlWithoutDomain
 import eu.kanade.tachiyomi.util.system.awaitSingle
+import kotlinx.coroutines.InternalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import okhttp3.Call
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -390,7 +394,7 @@ abstract class HttpSource : CatalogueSource {
      */
     open suspend fun getImage(page: Page): Response {
         return client.newCachelessCallWithProgress(imageRequest(page), page)
-            .awaitSuccess()
+            .awaitCancellableSuccess()
     }
 
     /**
@@ -406,7 +410,19 @@ abstract class HttpSource : CatalogueSource {
             .header("Range", "bytes=$resumeFrom-")
             .build()
         return client.newCachelessCallWithProgress(request, page)
-            .awaitSuccess()
+            .awaitCancellableSuccess()
+    }
+
+    /**
+     * Like [awaitSuccess], but also cancels the call if the caller is cancelled after this returns.
+     * The body is read after that, where cancelling the caller no longer reaches the call, so a read
+     * stalled on the connection would otherwise only end at the read timeout.
+     */
+    @OptIn(InternalCoroutinesApi::class)
+    private suspend fun Call.awaitCancellableSuccess(): Response {
+        val call = this
+        currentCoroutineContext()[Job]?.invokeOnCompletion(onCancelling = true) { if (it != null) call.cancel() }
+        return awaitSuccess()
     }
 
     /**
