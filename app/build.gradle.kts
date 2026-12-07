@@ -180,13 +180,13 @@ dependencies {
     implementation("com.fredporciuncula:flow-preferences:1.6.0")
 
     // Network client
-    val okhttpVersion = "5.4.0"
+    val okhttpVersion = "5.5.1"
     implementation("com.squareup.okhttp3:okhttp:$okhttpVersion")
     implementation("com.squareup.okhttp3:logging-interceptor:$okhttpVersion")
     implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:$okhttpVersion")
     implementation("com.squareup.okhttp3:okhttp-brotli:$okhttpVersion")
     implementation("com.squareup.okhttp3:okhttp-zstd:$okhttpVersion")
-    implementation("com.squareup.okio:okio:3.15.0")
+    implementation("com.squareup.okio:okio:3.18.2")
 
     // Chucker
     val chuckerVersion = "3.5.2"
@@ -197,7 +197,7 @@ dependencies {
     implementation(kotlin("reflect", version = AndroidVersions.kotlin))
 
     // JSON
-    val kotlinSerialization =  "1.11.0"
+    val kotlinSerialization = "1.13.0"
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:${kotlinSerialization}")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-protobuf:${kotlinSerialization}")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json-okio:${kotlinSerialization}")
@@ -213,7 +213,7 @@ dependencies {
     implementation("org.tukaani:xz:1.9")
 
     // HTML parser
-    implementation("org.jsoup:jsoup:1.23.1")
+    implementation("org.jsoup:jsoup:1.24.1")
 
     // Job scheduling
     implementation("androidx.work:work-runtime-ktx:2.10.2")
