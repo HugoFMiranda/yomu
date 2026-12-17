@@ -36,11 +36,13 @@ class BackupCreatorJob(private val context: Context, workerParams: WorkerParamet
         notifier.showBackupProgress()
         return try {
             val location = BackupCreator(context).createBackup(uri, flags, isAutoBackup)
-            if (!isAutoBackup) notifier.showBackupComplete(UniFile.fromUri(context, location.toUri()))
+            if (!isAutoBackup && location != null) {
+                notifier.showBackupComplete(UniFile.fromUri(context, location.toUri()))
+            }
             Result.success()
         } catch (e: Exception) {
             Timber.e(e)
-            if (!isAutoBackup) notifier.showBackupError(e.message)
+            notifier.showBackupError(e.message)
             Result.failure()
         } finally {
             context.notificationManager.cancel(Notifications.ID_BACKUP_PROGRESS)

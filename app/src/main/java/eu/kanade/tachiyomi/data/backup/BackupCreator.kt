@@ -69,8 +69,9 @@ class BackupCreator(val context: Context) {
      *
      * @param uri path of Uri
      * @param isAutoBackup backup called from scheduled backup job
+     * @return the uri of the backup, or null if it's a scheduled one with nothing to back up
      */
-    fun createBackup(uri: Uri, flags: Int, isAutoBackup: Boolean): String {
+    fun createBackup(uri: Uri, flags: Int, isAutoBackup: Boolean): String? {
         // Create root object
         var backup: Backup? = null
 
@@ -92,24 +93,15 @@ class BackupCreator(val context: Context) {
             )
         }
 
+        // An empty library, such as after a reinstall, is no reason to fail every scheduled backup
+        if (isAutoBackup && backup!!.backupManga.isEmpty()) return null
+
+        val automaticDir = if (isAutoBackup) UniFile.fromUri(context, uri)?.createDirectory("automatic") else null
         var file: UniFile? = null
-        try {
+        val fileUri = try {
             file = (
                 if (isAutoBackup) {
-                    // Get dir of file and create
-                    var dir = UniFile.fromUri(context, uri)
-                    dir = dir.createDirectory("automatic")
-
-                    // Delete older backups
-                    val numberOfBackups = preferences.numberOfBackups().get()
-                    dir.listFiles { _, filename -> Backup.filenameRegex.matches(filename) }
-                        .orEmpty()
-                        .sortedByDescending { it.name }
-                        .drop(numberOfBackups - 1)
-                        .forEach { it.delete() }
-
-                    // Create new file to place backup
-                    dir.createFile(Backup.getBackupFilename())
+                    automaticDir?.createFile(Backup.getBackupFilename())
                 } else {
                     UniFile.fromUri(context, uri)
                 }
@@ -129,16 +121,37 @@ class BackupCreator(val context: Context) {
                 // Force overwrite old file
                 (it as? FileOutputStream)?.channel?.truncate(0)
             }.sink().gzip().buffer().use { it.write(byteArray) }
-            val fileUri = file.uri
 
             // Make sure it's a valid backup file
-            BackupFileValidator().validate(context, fileUri)
+            BackupFileValidator().validate(context, file.uri)
 
-            return fileUri.toString()
+            file.uri
         } catch (e: Exception) {
             Timber.e(e)
             file?.delete()
             throw e
+        }
+
+        // Only now that the new backup is known to be good is it safe to drop the older ones
+        automaticDir?.let { deleteOldBackups(it, newBackupUri = fileUri) }
+
+        return fileUri.toString()
+    }
+
+    /**
+     * Deletes the oldest automatic backups in [dir], so that with the new one the user's limit is
+     * kept. Failing to do so doesn't make the new backup any less valid, so it's only logged.
+     */
+    private fun deleteOldBackups(dir: UniFile, newBackupUri: Uri) {
+        try {
+            dir.listFiles { _, filename -> Backup.filenameRegex.matches(filename) }
+                .orEmpty()
+                .filter { it.uri != newBackupUri }
+                .sortedByDescending { it.name }
+                .drop(preferences.numberOfBackups().get() - 1)
+                .forEach { it.delete() }
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to delete old automatic backups")
         }
     }
 
