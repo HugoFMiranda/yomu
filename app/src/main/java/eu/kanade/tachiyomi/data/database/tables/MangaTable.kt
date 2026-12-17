@@ -56,6 +56,9 @@ object MangaTable {
     // raw queries that select `mangas.*` alongside placeholder chapter columns.
     const val COL_MEMO = "manga_memo"
 
+    // What sources can tell since tachiyomix 1.7, as JSON. Prefixed for the same reason.
+    const val COL_METADATA = "manga_metadata"
+
     val createTableQuery: String
         get() =
             """CREATE TABLE $TABLE(
@@ -79,7 +82,8 @@ object MangaTable {
             $COL_FILTERED_SCANLATORS TEXT,
             $COL_UPDATE_STRATEGY INTEGER NOT NULL DEFAULT 0,
             $COL_NOTES TEXT,
-            $COL_MEMO TEXT
+            $COL_MEMO TEXT,
+            $COL_METADATA TEXT
 
             )"""
 
@@ -107,4 +111,7 @@ object MangaTable {
 
     val addMemo: String
         get() = "ALTER TABLE $TABLE ADD COLUMN $COL_MEMO TEXT DEFAULT NULL"
+
+    val addMetadata: String
+        get() = "ALTER TABLE $TABLE ADD COLUMN $COL_METADATA TEXT DEFAULT NULL"
 }

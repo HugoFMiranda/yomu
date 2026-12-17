@@ -160,6 +160,14 @@ class ChapterUtil {
             return scanlators.split(scanlatorSeparator).distinct()
         }
 
+        /** Whether a chapter by [scanlators] is hidden by a filter on [filteredScanlators]. */
+        fun isFilteredOut(scanlators: String?, filteredScanlators: Collection<String>): Boolean {
+            val groups = getScanlators(scanlators)
+            return groups.any { it in filteredScanlators } ||
+                // Filters made before extensions gave groups separately hold them joined like this
+                (groups.size > 1 && groups.joinToString() in filteredScanlators)
+        }
+
         fun getScanlatorString(scanlators: Set<String>): String {
             return scanlators.toList().sorted().joinToString(scanlatorSeparator)
         }

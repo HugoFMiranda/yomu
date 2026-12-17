@@ -111,7 +111,9 @@ class MyAnimeListApi(private val client: OkHttpClient, interceptor: MyAnimeListI
                             title = obj["title"]!!.jsonPrimitive.content
                             summary = obj["synopsis"]?.jsonPrimitive?.content ?: ""
                             total_chapters = obj["num_chapters"]!!.jsonPrimitive.int
-                            cover_url = obj["main_picture"]?.jsonObject?.get("large")?.jsonPrimitive?.content ?: ""
+                            cover_url = obj["main_picture"]?.jsonObject
+                                ?.let { picture -> picture["large"] ?: picture["medium"] }
+                                ?.jsonPrimitive?.contentOrNull.orEmpty()
                             tracking_url = "https://myanimelist.net/manga/$media_id"
                             publishing_status = obj["status"]!!.jsonPrimitive.content.replace("_", " ")
                             publishing_type = obj["media_type"]!!.jsonPrimitive.content.replace("_", " ")

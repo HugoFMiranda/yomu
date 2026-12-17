@@ -4,6 +4,8 @@ import eu.kanade.tachiyomi.data.database.models.ChapterImpl
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaImpl
 import eu.kanade.tachiyomi.data.database.models.TrackImpl
+import eu.kanade.tachiyomi.data.database.models.applyMetadata
+import eu.kanade.tachiyomi.data.database.models.toMetadata
 import eu.kanade.tachiyomi.data.library.CustomMangaManager
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
 import kotlinx.serialization.Serializable
@@ -40,6 +42,22 @@ data class BackupManga(
     @ProtoNumber(103) var viewer_flags: Int? = null,
     @ProtoNumber(104) var history: List<BackupHistory> = emptyList(),
     @ProtoNumber(105) var updateStrategy: UpdateStrategy = UpdateStrategy.ALWAYS_UPDATE,
+    // What sources can tell since tachiyomix 1.7, in the fields Mihon's backups use
+    @ProtoNumber(112) var memo: ByteArray = EMPTY_JSON_BYTES,
+    @ProtoNumber(114) var altTitles: List<String> = emptyList(),
+    @ProtoNumber(115) var banner: String? = null,
+    @ProtoNumber(116) var language: String? = null,
+    @ProtoNumber(117) var contentRating: Int? = null,
+    @ProtoNumber(118) var score: Int? = null,
+    @ProtoNumber(119) var readingMode: Int? = null,
+    @ProtoNumber(120) var votes: Int? = null,
+    @ProtoNumber(121) var originalLanguage: String? = null,
+    @ProtoNumber(122) var externalLinks: List<BackupExternalLink> = emptyList(),
+    @ProtoNumber(123) var trackers: Map<String, String> = emptyMap(),
+    @ProtoNumber(124) var views: Long? = null,
+    @ProtoNumber(125) var likes: Long? = null,
+    @ProtoNumber(126) var followers: Long? = null,
+    @ProtoNumber(127) var extraInfo: List<BackupExtraInfo> = emptyList(),
 
     // SY specific values
     @ProtoNumber(602) var customStatus: Int = 0,
@@ -72,6 +90,8 @@ data class BackupManga(
                 ?: -1
             chapter_flags = this@BackupManga.chapterFlags
             update_strategy = this@BackupManga.updateStrategy
+            memo = this@BackupManga.memo.toJsonObject()
+            applyMetadata(getMetadata())
         }
     }
 
@@ -126,13 +146,14 @@ data class BackupManga(
                 viewer_flags = manga.viewer_flags.takeIf { it != -1 } ?: 0,
                 chapterFlags = manga.chapter_flags,
                 updateStrategy = manga.update_strategy,
-            ).also { backupManga ->
+                memo = manga.memo.toByteArray(),
+            ).withMetadata(manga.toMetadata()).also { backupManga ->
                 customMangaManager?.getManga(manga)?.let {
                     backupManga.customTitle = it.title
                     backupManga.customArtist = it.artist
                     backupManga.customAuthor = it.author
                     backupManga.customDescription = it.description
-                    backupManga.customGenre = it.getGenres()
+                    backupManga.customGenre = it.genres.ifEmpty { null }
                     backupManga.customStatus = it.status
                 }
             }

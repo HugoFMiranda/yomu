@@ -1,7 +1,12 @@
 package eu.kanade.tachiyomi.data.backup.models
 
+import eu.kanade.tachiyomi.data.database.models.ACCESS_OPEN
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.ChapterImpl
+import eu.kanade.tachiyomi.data.database.models.ChapterMetadata
+import eu.kanade.tachiyomi.data.database.models.applyMetadata
+import eu.kanade.tachiyomi.data.database.models.toMetadata
+import eu.kanade.tachiyomi.source.model.UNKNOWN_CHAPTER_NUMBER
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
@@ -21,6 +26,20 @@ data class BackupChapter(
     // chapterNumber is called number is 1.x
     @ProtoNumber(9) var chapterNumber: Float = 0F,
     @ProtoNumber(10) var sourceOrder: Int = 0,
+    // What sources can tell since tachiyomix 1.7, in the fields Mihon's backups use
+    @ProtoNumber(13) var memo: ByteArray = EMPTY_JSON_BYTES,
+    @ProtoNumber(14) var volume: String? = null,
+    @ProtoNumber(15) var number: String? = null,
+    @ProtoNumber(16) var scanlators: List<String> = emptyList(),
+    @ProtoNumber(17) var language: String? = null,
+    @ProtoNumber(18) var contentAccess: Int = ACCESS_OPEN,
+    @ProtoNumber(19) var note: String? = null,
+    @ProtoNumber(20) var unlockAt: Long? = null,
+    @ProtoNumber(21) var thumbnailUrl: String? = null,
+    @ProtoNumber(22) var thumbnailAspectRatio: Double = 1.0,
+    @ProtoNumber(23) var views: Long? = null,
+    @ProtoNumber(24) var likes: Long? = null,
+    @ProtoNumber(25) var hasMusic: Boolean = false,
 
     // J2K specific values
     @ProtoNumber(800) var pagesLeft: Int = 0,
@@ -38,11 +57,30 @@ data class BackupChapter(
             date_upload = this@BackupChapter.dateUpload
             source_order = this@BackupChapter.sourceOrder
             pages_left = this@BackupChapter.pagesLeft
+            memo = this@BackupChapter.memo.toJsonObject()
+            applyMetadata(getMetadata())
         }
     }
 
+    private fun getMetadata() = ChapterMetadata(
+        volume = volume ?: UNKNOWN_CHAPTER_NUMBER,
+        number = number,
+        // A lone one is in scanlator already
+        scanlators = scanlators.takeIf { it.size > 1 }.orEmpty(),
+        language = language,
+        contentAccess = contentAccess,
+        unlockAt = unlockAt,
+        note = note,
+        thumbnailUrl = thumbnailUrl,
+        thumbnailAspectRatio = thumbnailAspectRatio,
+        views = views,
+        likes = likes,
+        hasMusic = hasMusic,
+    )
+
     companion object {
         fun copyFrom(chapter: Chapter): BackupChapter {
+            val metadata = chapter.toMetadata()
             return BackupChapter(
                 url = chapter.url,
                 name = chapter.name,
@@ -55,6 +93,19 @@ data class BackupChapter(
                 dateUpload = chapter.date_upload,
                 sourceOrder = chapter.source_order,
                 pagesLeft = chapter.pages_left,
+                memo = chapter.memo.toByteArray(),
+                volume = metadata.volume.takeIf { it != UNKNOWN_CHAPTER_NUMBER },
+                number = chapter.number.takeIf { it != UNKNOWN_CHAPTER_NUMBER },
+                scanlators = metadata.scanlators,
+                language = metadata.language,
+                contentAccess = metadata.contentAccess,
+                unlockAt = metadata.unlockAt,
+                note = metadata.note,
+                thumbnailUrl = metadata.thumbnailUrl,
+                thumbnailAspectRatio = metadata.thumbnailAspectRatio,
+                views = metadata.views,
+                likes = metadata.likes,
+                hasMusic = metadata.hasMusic,
             )
         }
     }

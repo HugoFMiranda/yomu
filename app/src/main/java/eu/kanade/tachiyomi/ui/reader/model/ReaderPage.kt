@@ -5,13 +5,14 @@ import eu.kanade.tachiyomi.source.model.Page
 import java.io.InputStream
 
 open class ReaderPage(
-    index: Int,
+    final override val index: Int,
     url: String = "",
     imageUrl: String? = null,
+    musicKey: String? = null,
     var stream: (() -> InputStream)? = null,
     var bg: Drawable? = null,
     var bgType: Int? = null,
-) : Page(index, url, imageUrl, null) {
+) : Page(url, imageUrl, musicKey) {
 
     /** Value to check if this page is used to as if it was too wide */
     var shiftedPage: Boolean = false

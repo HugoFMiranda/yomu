@@ -66,7 +66,7 @@ class ChaptersSortBottomSheet(controller: MangaDetailsController) :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         initGeneralPreferences()
-        setBottomEdge(binding.hideTitles, activity)
+        setBottomEdge(binding.showThumbnails, activity)
         binding.settingsScrollView.checkHeightThen {
             val isScrollable =
                 binding.settingsScrollView.height < binding.sortLayout.height +
@@ -103,6 +103,7 @@ class ChaptersSortBottomSheet(controller: MangaDetailsController) :
         binding.bySource.setOnSortChangeListener(::sortChanged)
 
         binding.hideTitles.isChecked = presenter.manga.hideChapterTitle(presenter.preferences)
+        binding.showThumbnails.isChecked = presenter.manga.showChapterThumbnails(presenter.preferences)
 
         binding.setAsDefaultSort.setOnClickListener {
             presenter.setGlobalChapterSort(
@@ -135,6 +136,7 @@ class ChaptersSortBottomSheet(controller: MangaDetailsController) :
             binding.resetAsDefaultSort.isInvisible = true
         }
         setHideTitleListener()
+        setShowThumbnailsListener()
 
         binding.chapterFilterLayout.setAsDefaultFilter.setOnClickListener {
             presenter.setGlobalChapterFilters(
@@ -153,6 +155,9 @@ class ChaptersSortBottomSheet(controller: MangaDetailsController) :
             binding.hideTitles.setOnCheckedChangeListener { _, _ -> }
             binding.hideTitles.isChecked = presenter.manga.hideChapterTitle(presenter.preferences)
             setHideTitleListener()
+            binding.showThumbnails.setOnCheckedChangeListener(null)
+            binding.showThumbnails.isChecked = presenter.manga.showChapterThumbnails(presenter.preferences)
+            setShowThumbnailsListener()
             binding.chapterFilterLayout.setAsDefaultFilter.isInvisible = true
             binding.chapterFilterLayout.resetAsDefaultFilter.isInvisible = true
         }
@@ -197,6 +202,13 @@ class ChaptersSortBottomSheet(controller: MangaDetailsController) :
     private fun setHideTitleListener() {
         binding.hideTitles.setOnCheckedChangeListener { _, isChecked ->
             presenter.hideTitle(isChecked)
+            checkIfFilterMatchesDefault(binding.chapterFilterLayout.root)
+        }
+    }
+
+    private fun setShowThumbnailsListener() {
+        binding.showThumbnails.setOnCheckedChangeListener { _, isChecked ->
+            presenter.showThumbnails(isChecked)
             checkIfFilterMatchesDefault(binding.chapterFilterLayout.root)
         }
     }

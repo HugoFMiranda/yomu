@@ -87,7 +87,7 @@ open class WebViewActivity : BaseWebViewActivity() {
                         return false
                     }
 
-                    if (url.toUri().host != headersHost) return false
+                    if (!url.toUri().host.equals(headersHost, ignoreCase = true)) return false
 
                     // Continue with request, but with custom headers
                     view.loadUrl(url, headers)

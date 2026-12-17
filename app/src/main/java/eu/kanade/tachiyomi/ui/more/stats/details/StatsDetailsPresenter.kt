@@ -95,6 +95,8 @@ class StatsDetailsPresenter(
             context.getString(R.string.publishing_finished),
             context.getString(R.string.cancelled),
             context.getString(R.string.on_hiatus),
+            context.getString(R.string.dropped),
+            context.getString(R.string.upcoming),
         )
     }
     private val defaultCategory by lazy {
@@ -475,7 +477,7 @@ class StatsDetailsPresenter(
     }
 
     private fun Manga.getTags(): List<String> {
-        return getGenres() ?: emptyList()
+        return genres
     }
 
     /**

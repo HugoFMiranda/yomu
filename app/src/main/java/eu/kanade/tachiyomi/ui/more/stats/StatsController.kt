@@ -93,7 +93,7 @@ class StatsController : BaseController<StatsControllerBinding>() {
     }
 
     private fun Manga.getTags(): List<String> {
-        return getGenres()?.map { it.uppercase() } ?: emptyList()
+        return genres.map { it.uppercase() }
     }
 
     private fun handleStatusDistribution() {

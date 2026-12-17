@@ -227,6 +227,7 @@ fun getAllRecentsType(
 		Null as chapter_number,
 		Null as source_order,
 		Null as memo,
+		Null as chapter_metadata,
 		Null as history_id,
         Null as history_chapter_id, 
         ${Manga.TABLE}.${Manga.COL_DATE_ADDED} as history_last_read, 

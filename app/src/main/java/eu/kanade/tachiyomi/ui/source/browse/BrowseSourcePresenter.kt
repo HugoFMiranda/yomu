@@ -271,7 +271,7 @@ open class BrowseSourcePresenter(
      */
     private suspend fun getMangaDetails(manga: Manga): Manga {
         try {
-            val networkManga = source.getMangaUpdate(manga.copy(), emptyList(), fetchDetails = true, fetchChapters = false).manga
+            val networkManga = source.getMangaUpdate(manga.copy(), emptyList(), fetchDetails = true, fetchChapters = false).manga()
             manga.copyFrom(networkManga)
             manga.initialized = true
             db.insertManga(manga).executeAsBlocking()

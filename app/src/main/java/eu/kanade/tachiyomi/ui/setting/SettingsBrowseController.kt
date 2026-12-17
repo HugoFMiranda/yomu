@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionUpdateJob
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.source.SourceManager
+import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.migration.MigrationController
 import eu.kanade.tachiyomi.ui.source.browse.repos.RepoController
@@ -197,6 +198,13 @@ class SettingsBrowseController : SettingsController() {
                 defaultValue = true
             }
             infoPreference(R.string.does_not_prevent_unofficial_nsfw)
+            listPreference(activity) {
+                bindTo(preferences.maxContentRating())
+                titleRes = R.string.highest_content_rating
+                entryValues = SManga.ContentRating.entries.map { it.name }
+                entriesRes = SManga.ContentRating.entries.map { it.titleRes }.toTypedArray()
+            }
+            infoPreference(R.string.highest_content_rating_info)
         }
     }
 
@@ -205,3 +213,11 @@ class SettingsBrowseController : SettingsController() {
         updatedExtNotifPref?.isChecked = Notifications.isNotificationChannelEnabled(activity, Notifications.CHANNEL_EXT_UPDATED)
     }
 }
+
+private val SManga.ContentRating.titleRes: Int
+    get() = when (this) {
+        SManga.ContentRating.Everyone -> R.string.content_rating_everyone
+        SManga.ContentRating.Teen -> R.string.content_rating_teen
+        SManga.ContentRating.Mature -> R.string.content_rating_mature
+        SManga.ContentRating.Adults -> R.string.content_rating_adults
+    }

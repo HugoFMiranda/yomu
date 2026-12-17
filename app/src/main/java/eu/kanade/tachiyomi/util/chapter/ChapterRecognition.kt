@@ -38,6 +38,9 @@ object ChapterRecognition {
     private val unwantedWhiteSpace = Regex("""(\s)(extra|special|omake)""")
 
     fun parseChapterNumber(chapter: SChapter, manga: SManga) {
+        // The source says it has no number, rather than not knowing it
+        if (chapter.number == null) return
+
         // If chapter number is known return.
         if (chapter.chapter_number == -2f || chapter.chapter_number > -1f) {
             return

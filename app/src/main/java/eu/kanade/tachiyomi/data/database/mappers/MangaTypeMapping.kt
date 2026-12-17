@@ -12,6 +12,9 @@ import com.pushtorefresh.storio.sqlite.queries.InsertQuery
 import com.pushtorefresh.storio.sqlite.queries.UpdateQuery
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaImpl
+import eu.kanade.tachiyomi.data.database.models.MangaMetadata
+import eu.kanade.tachiyomi.data.database.models.applyMetadata
+import eu.kanade.tachiyomi.data.database.models.toMetadata
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_ARTIST
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_AUTHOR
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_CHAPTER_FLAGS
@@ -25,6 +28,7 @@ import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_ID
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_INITIALIZED
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_LAST_UPDATE
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_MEMO
+import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_METADATA
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_NOTES
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_SOURCE
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_STATUS
@@ -78,6 +82,7 @@ class MangaPutResolver : DefaultPutResolver<Manga>() {
         put(COL_UPDATE_STRATEGY, obj.update_strategy.let(updateStrategyAdapter::encode))
         put(COL_NOTES, obj.notes)
         put(COL_MEMO, Json.encodeToString(JsonObject.serializer(), obj.memo))
+        put(COL_METADATA, obj.toMetadata().encode())
     }
 }
 
@@ -111,6 +116,10 @@ interface BaseMangaGetResolver {
             ?.let(cursor::getStringOrNull)
             ?.let { Json.decodeFromString(JsonObject.serializer(), it) }
             ?: JsonObject(emptyMap())
+        cursor.getColumnIndex(COL_METADATA)
+            .takeIf { it >= 0 }
+            ?.let(cursor::getStringOrNull)
+            ?.let { applyMetadata(MangaMetadata.decode(it)) }
     }
 }
 

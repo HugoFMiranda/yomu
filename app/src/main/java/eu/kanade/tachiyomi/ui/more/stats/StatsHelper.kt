@@ -15,6 +15,8 @@ object StatsHelper {
         Color.parseColor("#E85D75"),
         Color.parseColor("#F17575"),
         Color.parseColor("#5b5b5b"),
+        Color.parseColor("#9E6B5C"),
+        Color.parseColor("#8E7CC3"),
     )
 
     val STATUS_COLOR_MAP = hashMapOf(
@@ -25,6 +27,8 @@ object StatsHelper {
         Pair(SManga.CANCELLED, STATUS_COLOR_LIST[4]),
         Pair(SManga.ON_HIATUS, STATUS_COLOR_LIST[5]),
         Pair(SManga.UNKNOWN, STATUS_COLOR_LIST[6]),
+        Pair(SManga.DROPPED, STATUS_COLOR_LIST[7]),
+        Pair(SManga.UPCOMING, STATUS_COLOR_LIST[8]),
     )
 
     // from 1 - 10

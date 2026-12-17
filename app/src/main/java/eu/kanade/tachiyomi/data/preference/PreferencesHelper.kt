@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.data.updater.AppDownloadInstallJob
 import eu.kanade.tachiyomi.extension.model.InstalledExtensionsOrder
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import eu.kanade.tachiyomi.ui.library.filter.FilterBottomSheet
 import eu.kanade.tachiyomi.ui.reader.settings.OrientationType
@@ -457,7 +458,15 @@ class PreferencesHelper(val context: Context) {
 
     fun showNsfwSources() = flowPrefs.getBoolean(Keys.showNsfwSource, true)
 
+    fun maxContentRating() = flowPrefs.getEnum(
+        "max_content_rating",
+        // Mature may contain sexual content, which hiding NSFW sources asks to keep out
+        if (showNsfwSources().get()) SManga.ContentRating.Adults else SManga.ContentRating.Teen,
+    )
+
     fun themeMangaDetails() = prefs.getBoolean(Keys.themeMangaDetails, true)
+
+    fun showChapterMusic() = flowPrefs.getBoolean("show_chapter_music", false)
 
     fun useLargeToolbar() = flowPrefs.getBoolean("use_large_toolbar", true)
 
@@ -494,6 +503,8 @@ class PreferencesHelper(val context: Context) {
     fun sortChapterOrder() = flowPrefs.getInt(Keys.defaultChapterSortBySourceOrNumber, Manga.CHAPTER_SORTING_SOURCE)
 
     fun hideChapterTitlesByDefault() = flowPrefs.getBoolean(Keys.hideChapterTitles, false)
+
+    fun showChapterThumbnailsByDefault() = flowPrefs.getBoolean("show_chapter_thumbnails", false)
 
     fun chaptersDescAsDefault() = flowPrefs.getBoolean(Keys.chaptersDescAsDefault, true)
 

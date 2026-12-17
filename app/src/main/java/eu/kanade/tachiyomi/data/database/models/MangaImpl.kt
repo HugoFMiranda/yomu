@@ -41,6 +41,14 @@ open class MangaImpl : Manga {
         get() = if (favorite) customMangaManager.getManga(this)?.description ?: ogDesc else ogDesc
         set(value) { ogDesc = value }
 
+    override var altTitles: List<String> = emptyList()
+
+    override var genres: List<String>
+        get() = genre?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct().orEmpty()
+        set(value) {
+            genre = value.joinToString().ifEmpty { null }
+        }
+
     override var genre: String?
         get() = if (favorite) customMangaManager.getManga(this)?.genre ?: ogGenre else ogGenre
         set(value) { ogGenre = value }
@@ -55,6 +63,30 @@ open class MangaImpl : Manga {
         set(value) { ogStatus = value }
 
     override var thumbnail_url: String? = null
+
+    override var banner: String? = null
+
+    override var language: String? = null
+
+    override var originalLanguage: String? = null
+
+    override var contentRating: SManga.ContentRating? = null
+
+    @Transient
+    override var rating: SManga.Rating? = null
+
+    @Transient
+    override var externalLinks: List<SManga.ExternalLink> = emptyList()
+
+    @Transient
+    override var extraInfo: List<SManga.ExtraInfo> = emptyList()
+
+    override var trackers: Map<SManga.Tracker, String> = emptyMap()
+
+    @Transient
+    override var stats: SManga.Stats = SManga.Stats()
+
+    override var readingMode: SManga.ReadingMode? = null
 
     override var favorite: Boolean = false
 
@@ -79,7 +111,8 @@ open class MangaImpl : Manga {
 
     override var notes: String? = null
 
-    lateinit var ogTitle: String
+    // Empty rather than unset, since a source may leave the title out
+    var ogTitle: String = ""
         private set
     var ogAuthor: String? = null
         private set
@@ -93,14 +126,14 @@ open class MangaImpl : Manga {
         private set
 
     override fun copyFrom(other: SManga) {
-        if (other is MangaImpl && other::ogTitle.isInitialized &&
-            other.title.isNotBlank() && other.ogTitle != ogTitle
-        ) {
+        if (other is MangaImpl && other.ogTitle.isNotBlank() && other.ogTitle != ogTitle) {
             val oldTitle = ogTitle
             title = other.ogTitle
-            val db: DownloadManager by injectLazy()
-            val provider = DownloadProvider(db.context)
-            provider.renameMangaFolder(oldTitle, ogTitle, source)
+            if (oldTitle.isNotBlank()) {
+                val db: DownloadManager by injectLazy()
+                val provider = DownloadProvider(db.context)
+                provider.renameMangaFolder(oldTitle, ogTitle, source)
+            }
         }
         super.copyFrom(other)
     }

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.util.chapter
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.models.toMetadata
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.SChapter
@@ -75,12 +76,8 @@ fun syncChaptersWithSource(
                 ) {
                     downloadManager.renameChapter(source, manga, dbChapter, sourceChapter)
                 }
-                dbChapter.scanlator = sourceChapter.scanlator
-                dbChapter.name = sourceChapter.name
-                dbChapter.date_upload = sourceChapter.date_upload
-                dbChapter.chapter_number = sourceChapter.chapter_number
+                dbChapter.copyFrom(sourceChapter as SChapter)
                 dbChapter.source_order = sourceChapter.source_order
-                dbChapter.memo = sourceChapter.memo
                 toChange.add(dbChapter)
             }
         }
@@ -187,5 +184,6 @@ private fun shouldUpdateDbChapter(dbChapter: Chapter, sourceChapter: Chapter): B
         dbChapter.date_upload != sourceChapter.date_upload ||
         dbChapter.chapter_number != sourceChapter.chapter_number ||
         dbChapter.source_order != sourceChapter.source_order ||
-        dbChapter.memo != sourceChapter.memo
+        dbChapter.memo != sourceChapter.memo ||
+        dbChapter.toMetadata() != sourceChapter.toMetadata()
 }

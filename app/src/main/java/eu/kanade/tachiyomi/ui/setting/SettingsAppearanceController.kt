@@ -121,6 +121,10 @@ class SettingsAppearanceController : SettingsController() {
                 titleRes = R.string.theme_buttons_based_on_cover
                 defaultValue = true
             }
+            switchPreference {
+                bindTo(preferences.showChapterMusic())
+                titleRes = R.string.mark_chapters_with_music
+            }
         }
 
         preferenceCategory {

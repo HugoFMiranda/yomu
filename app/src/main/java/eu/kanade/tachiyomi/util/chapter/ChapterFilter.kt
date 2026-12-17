@@ -87,7 +87,7 @@ class ChapterFilter(val preferences: PreferencesHelper = Injekt.get(), val downl
         fun <T : Chapter> List<T>.filterChaptersByScanlators(manga: Manga): List<T> {
             return manga.filtered_scanlators?.let { filteredScanlatorString ->
                 val filteredScanlators = ChapterUtil.getScanlators(filteredScanlatorString)
-                filter { ChapterUtil.getScanlators(it.scanlator).none { group -> filteredScanlators.contains(group) } }
+                filterNot { ChapterUtil.isFilteredOut(it.scanlator, filteredScanlators) }
             } ?: this
         }
     }

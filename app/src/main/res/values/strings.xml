@@ -589,6 +589,13 @@
     <string name="show_unread_chapters">Show unread chapters</string>
     <string name="show_read_chapters">Show read chapters</string>
     <string name="hide_chapter_titles">Hide chapter titles</string>
+    <string name="show_chapter_thumbnails">Show chapter thumbnails</string>
+    <string name="highest_content_rating">Highest content rating</string>
+    <string name="highest_content_rating_info">Only extensions that support content ratings follow this</string>
+    <string name="content_rating_everyone">Everyone</string>
+    <string name="content_rating_teen">Teen</string>
+    <string name="content_rating_mature">Mature</string>
+    <string name="content_rating_adults">Adults only</string>
     <string name="sort_by_source_s_order">Sort by source\'s order</string>
     <string name="sort_by_chapter_number">Sort by chapter number</string>
     <string name="newest_first">Newest to oldest</string>
@@ -774,6 +781,7 @@
     <string name="pure_black_dark_mode">Pure black dark mode</string>
     <string name="details_page">Details page</string>
     <string name="theme_buttons_based_on_cover">Theme buttons based on cover</string>
+    <string name="mark_chapters_with_music">Mark chapters that have music with ♫</string>
     <string name="expanded_toolbar">Expanded toolbar</string>
     <string name="show_larger_toolbar">Show a larger, expanded toolbar at the top of most pages (does not show on smaller devices regardless of setting)</string>
     <string name="hides_on_scroll">Hides when scrolling</string>

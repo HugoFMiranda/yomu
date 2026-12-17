@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.extension.api
 
 import eu.kanade.tachiyomi.extension.model.Extension
+import eu.kanade.tachiyomi.source.legacyLangOf
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
 import kotlinx.serialization.protobuf.ProtoNumber
@@ -83,7 +84,7 @@ fun NetworkExtensionStore.ExtensionList.toAvailableExtensions(
     signingKey: String?,
 ): List<Extension.Available> {
     return extensions.map { extension ->
-        val langs = extension.sources.map { it.language }.toSet()
+        val langs = extension.sources.map { legacyLangOf(it.language) }.toSet()
         Extension.Available(
             name = extension.name.substringAfter("Tachiyomi: "),
             pkgName = extension.packageName,
@@ -98,7 +99,7 @@ fun NetworkExtensionStore.ExtensionList.toAvailableExtensions(
                 Extension.AvailableSource(
                     name = source.name,
                     id = source.id,
-                    lang = source.language,
+                    lang = legacyLangOf(source.language),
                     baseUrl = source.homeUrl,
                 )
             },

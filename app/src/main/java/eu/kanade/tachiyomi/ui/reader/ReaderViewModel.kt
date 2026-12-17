@@ -663,15 +663,16 @@ class ReaderViewModel(
         val manga = manga ?: return default
         val readerType = manga.defaultReaderType()
         if (manga.viewer_flags == -1) {
-            val cantSwitchToLTR =
-                (
-                    readerType == ReadingModeType.LEFT_TO_RIGHT.flagValue &&
-                        default != ReadingModeType.RIGHT_TO_LEFT.flagValue
-                    )
+            // A page direction only matters to someone who reads in the opposite one
+            val cantSwitchDirection = when (readerType) {
+                ReadingModeType.LEFT_TO_RIGHT.flagValue -> default != ReadingModeType.RIGHT_TO_LEFT.flagValue
+                ReadingModeType.RIGHT_TO_LEFT.flagValue -> default != ReadingModeType.LEFT_TO_RIGHT.flagValue
+                else -> false
+            }
             if (manga.viewer_flags == -1) {
                 manga.viewer_flags = 0
             }
-            manga.readingModeType = if (cantSwitchToLTR) 0 else readerType
+            manga.readingModeType = if (cantSwitchDirection) 0 else readerType
             db.updateViewerFlags(manga).asRxObservable().subscribe()
         }
         return if (manga.readingModeType == 0) default else manga.readingModeType

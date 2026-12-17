@@ -374,7 +374,7 @@ class Downloader(
                         index,
                         page.url,
                         page.imageUrl,
-                        page.uri,
+                        page.musicKey,
                     )
                 }
                 download.pages = reIndexedPages

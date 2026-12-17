@@ -28,9 +28,11 @@ import eu.kanade.tachiyomi.data.track.EnhancedTrackService
 import eu.kanade.tachiyomi.data.track.TrackManager
 import eu.kanade.tachiyomi.data.track.TrackService
 import eu.kanade.tachiyomi.source.LocalSource
+import eu.kanade.tachiyomi.source.MangaUpdateResult
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.SourceNotFoundException
+import eu.kanade.tachiyomi.source.fetchAll
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
@@ -56,6 +58,7 @@ import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.withUIContext
 import eu.kanade.tachiyomi.widget.TriStateCheckBox
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -114,6 +117,11 @@ class MangaDetailsPresenter(
     val headerItem by lazy { MangaHeaderItem(manga, view?.fromCatalogue == true) }
     var tabletChapterHeaderItem: MangaHeaderItem? = null
     var allChapterScanlators: Set<String> = emptySet()
+
+    /** Width / height every chapter thumbnail is shown in, the median of the ones the source gives. */
+    var chapterThumbnailRatio = 1f
+        private set
+
     fun onFirstLoad() {
         val controller = view ?: return
         headerItem.isTablet = controller.isTablet
@@ -171,6 +179,8 @@ class MangaDetailsPresenter(
         // Find downloaded chapters
         setDownloadedChapters(chapters)
         allChapterScanlators = chapters.flatMap { ChapterUtil.getScanlators(it.chapter.scanlator) }.toSet()
+        chapterThumbnailRatio = chapters.mapNotNull { it.chapter.thumbnail?.aspectRatio }.sorted()
+            .let { it.getOrNull(it.size / 2) }?.toFloat() ?: 1f
         // Store the last emission
         allChapters = chapters
         this.chapters = applyChapterFilters(chapters)
@@ -365,8 +375,6 @@ class MangaDetailsPresenter(
         if (view?.isNotOnline() == true && !manga.isLocal()) return
         presenterScope.launch {
             isLoading = true
-            var mangaError: java.lang.Exception? = null
-            var chapterError: java.lang.Exception? = null
             val thumbnailUrl = manga.thumbnail_url
             // Single combined call: some sources reject concurrent getMangaUpdate
             // calls for the same manga (e.g. they fetch the page once and parse
@@ -374,15 +382,18 @@ class MangaDetailsPresenter(
             val update = try {
                 val knownChapters = db.getChapters(manga).executeAsBlocking().sortedBy { it.source_order }
                 source.getMangaUpdate(manga.copy(), knownChapters, fetchDetails = true, fetchChapters = true)
+                    .fetchAll()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Timber.e(e, "Failed to fetch details for ${manga.title}")
-                mangaError = e
-                chapterError = e
-                null
+                MangaUpdateResult(Result.failure(e), Result.failure(e))
             }
-            val finChapters = update?.chapters.orEmpty()
+            val mangaError = update.manga.exceptionOrNull() as? Exception
+            val chapterError = update.chapters.exceptionOrNull() as? Exception
+            (mangaError ?: chapterError)?.let { Timber.e(it, "Failed to update ${manga.title}") }
+            val finChapters = update.chapters.getOrDefault(emptyList())
 
-            val networkManga = update?.manga
+            val networkManga = update.manga.getOrNull()
             if (networkManga != null) {
                 manga.copyFrom(networkManga)
                 manga.initialized = true
@@ -442,14 +453,14 @@ class MangaDetailsPresenter(
             if (chapterError != null) {
                 withContext(Dispatchers.Main) {
                     view?.showError(
-                        trimException(chapterError!!),
+                        trimException(chapterError),
                     )
                 }
                 return@launch
             } else if (mangaError != null) {
                 withContext(Dispatchers.Main) {
                     view?.showError(
-                        trimException(mangaError!!),
+                        trimException(mangaError),
                     )
                 }
             }
@@ -467,7 +478,7 @@ class MangaDetailsPresenter(
         presenterScope.launch(Dispatchers.IO) {
             val chapters = try {
                 val knownChapters = db.getChapters(manga).executeAsBlocking().sortedBy { it.source_order }
-                source.getMangaUpdate(manga, knownChapters, fetchDetails = false, fetchChapters = true).chapters
+                source.getMangaUpdate(manga, knownChapters, fetchDetails = false, fetchChapters = true).chapters()
             } catch (e: Exception) {
                 Timber.e(e, "Failed to fetch chapters for ${manga.title}")
                 withContext(Dispatchers.Main) { view?.showError(trimException(e)) }
@@ -583,7 +594,8 @@ class MangaDetailsPresenter(
             manga.readFilter == preferences.filterChapterByRead().get() &&
                 manga.downloadedFilter == preferences.filterChapterByDownloaded().get() &&
                 manga.bookmarkedFilter == preferences.filterChapterByBookmarked().get() &&
-                manga.hideChapterTitles == preferences.hideChapterTitlesByDefault().get()
+                manga.hideChapterTitles == preferences.hideChapterTitlesByDefault().get() &&
+                manga.showChapterThumbnails == preferences.showChapterThumbnailsByDefault().get()
             ) || !manga.usesLocalFilter
     }
 
@@ -600,6 +612,7 @@ class MangaDetailsPresenter(
         downloaded: TriStateCheckBox.State,
         bookmarked: TriStateCheckBox.State,
     ) {
+        startLocalFilter()
         manga.readFilter = when (unread) {
             TriStateCheckBox.State.CHECKED -> Manga.CHAPTER_SHOW_UNREAD
             TriStateCheckBox.State.IGNORE -> Manga.CHAPTER_SHOW_READ
@@ -615,7 +628,6 @@ class MangaDetailsPresenter(
             TriStateCheckBox.State.IGNORE -> Manga.CHAPTER_SHOW_NOT_BOOKMARKED
             else -> Manga.SHOW_ALL
         }
-        manga.setFilterToLocal()
         if (mangaFilterMatchesDefault()) {
             manga.setFilterToGlobal()
         }
@@ -627,13 +639,39 @@ class MangaDetailsPresenter(
      * @param hide set title to hidden
      */
     fun hideTitle(hide: Boolean) {
+        startLocalFilter()
         manga.displayMode = if (hide) Manga.CHAPTER_DISPLAY_NUMBER else Manga.CHAPTER_DISPLAY_NAME
-        manga.setFilterToLocal()
-        db.updateChapterFlags(manga).executeAsBlocking()
+        saveDisplayFlags()
+    }
+
+    /** Sets whether chapters show the thumbnail their source has for them. */
+    fun showThumbnails(show: Boolean) {
+        startLocalFilter()
+        manga.setShowChapterThumbnails(show)
+        saveDisplayFlags()
+    }
+
+    private fun saveDisplayFlags() {
         if (mangaFilterMatchesDefault()) {
             manga.setFilterToGlobal()
         }
+        db.updateChapterFlags(manga).executeAsBlocking()
         view?.refreshAdapter()
+    }
+
+    /** Stops following the default filters, starting from them so changing one leaves the others alone. */
+    private fun startLocalFilter() {
+        if (manga.usesLocalFilter) return
+        manga.readFilter = preferences.filterChapterByRead().get()
+        manga.downloadedFilter = preferences.filterChapterByDownloaded().get()
+        manga.bookmarkedFilter = preferences.filterChapterByBookmarked().get()
+        manga.displayMode = if (preferences.hideChapterTitlesByDefault().get()) {
+            Manga.CHAPTER_DISPLAY_NUMBER
+        } else {
+            Manga.CHAPTER_DISPLAY_NAME
+        }
+        manga.setShowChapterThumbnails(preferences.showChapterThumbnailsByDefault().get())
+        manga.setFilterToLocal()
     }
 
     fun resetFilterToDefault() {
@@ -667,7 +705,8 @@ class MangaDetailsPresenter(
                 else -> Manga.SHOW_ALL
             },
         )
-        preferences.hideChapterTitlesByDefault().set(manga.hideChapterTitles)
+        preferences.hideChapterTitlesByDefault().set(manga.hideChapterTitle(preferences))
+        preferences.showChapterThumbnailsByDefault().set(manga.showChapterThumbnails(preferences))
         manga.setFilterToGlobal()
         asyncUpdateMangaAndChapters()
     }

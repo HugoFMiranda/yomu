@@ -28,6 +28,8 @@ class CoilSetup(context: Context) {
                 add(TachiyomiImageDecoder.Factory())
                 add(MangaCoverFetcher.Factory(lazy(callFactoryInit), lazy(diskCacheInit)))
                 add(MangaCoverKeyer())
+                add(ChapterThumbnailFetcher.Factory(lazy(callFactoryInit), lazy(diskCacheInit)))
+                add(ChapterThumbnailKeyer())
             }
             callFactory(callFactoryInit)
             diskCache(diskCacheInit)

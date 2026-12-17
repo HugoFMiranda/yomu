@@ -32,7 +32,7 @@ class LibraryMangaGetResolver : DefaultGetResolver<LibraryManga>(), BaseMangaGet
         val list = split(" [.] ")
         return manga.filtered_scanlators?.let { filteredScanlatorString ->
             val filteredScanlators = ChapterUtil.getScanlators(filteredScanlatorString)
-            list.count { ChapterUtil.getScanlators(it).none { group -> filteredScanlators.contains(group) } }
+            list.count { !ChapterUtil.isFilteredOut(it, filteredScanlators) }
         } ?: list.size
     }
 }

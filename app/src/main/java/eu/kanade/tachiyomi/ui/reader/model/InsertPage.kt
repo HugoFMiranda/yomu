@@ -4,6 +4,7 @@ class InsertPage(parent: ReaderPage) : ReaderPage(
     parent.index,
     parent.url,
     parent.imageUrl,
+    parent.musicKey,
 ) {
 
     override var chapter: ReaderChapter = parent.chapter

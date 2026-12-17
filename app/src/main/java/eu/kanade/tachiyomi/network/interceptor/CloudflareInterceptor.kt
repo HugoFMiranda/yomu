@@ -129,7 +129,6 @@ class CloudflareInterceptor(
         var challengeFound = false
         var cloudflareBypassed = false
         var challengeFailed = false
-        var isWebViewOutdated = false
         var isRenderProcessGone = false
 
         val origRequestUrl = originalRequest.url.toString()
@@ -169,7 +168,8 @@ class CloudflareInterceptor(
                     object {
                         @Suppress("unused")
                         @JavascriptInterface
-                        fun postMessage(event: String) = onChallengeEvent(event)
+                        // Called on a WebView thread, while the challenge state belongs to the main one
+                        fun postMessage(event: String) = executor.execute { onChallengeEvent(event) }
                     },
                     BRIDGE_NAME,
                 )
@@ -227,8 +227,9 @@ class CloudflareInterceptor(
 
         executor.execute {
             // Only destroy can be called on a WebView whose renderer is gone
-            if (!cloudflareBypassed && !isRenderProcessGone) {
-                isWebViewOutdated = webview?.isOutdated() == true
+            if (!cloudflareBypassed && !isRenderProcessGone && webview?.isOutdated() == true) {
+                // Prompt user to update WebView if it seems too outdated
+                context.toast(R.string.please_update_webview, Toast.LENGTH_LONG)
             }
 
             webview?.run {
@@ -249,11 +250,6 @@ class CloudflareInterceptor(
         if (!cloudflareBypassed) {
             // A clearance from a failed challenge would only be rejected again
             cookieManager.remove(originalRequest.url, COOKIE_NAMES, 0)
-            // Prompt user to update WebView if it seems too outdated
-            if (isWebViewOutdated) {
-                context.toast(R.string.please_update_webview, Toast.LENGTH_LONG)
-            }
-
             throw CloudflareBypassException()
         }
     }

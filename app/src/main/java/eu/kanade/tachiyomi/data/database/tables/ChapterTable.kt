@@ -32,6 +32,9 @@ object ChapterTable {
 
     const val COL_MEMO = "memo"
 
+    // What sources can tell since tachiyomix 1.7, as JSON
+    const val COL_METADATA = "chapter_metadata"
+
     val createTableQuery: String
         get() =
             """CREATE TABLE $TABLE(
@@ -49,6 +52,7 @@ object ChapterTable {
             $COL_DATE_FETCH LONG NOT NULL,
             $COL_DATE_UPLOAD LONG NOT NULL,
             $COL_MEMO TEXT,
+            $COL_METADATA TEXT,
             FOREIGN KEY($COL_MANGA_ID) REFERENCES ${MangaTable.TABLE} (${MangaTable.COL_ID})
             ON DELETE CASCADE
             )"""
@@ -74,4 +78,7 @@ object ChapterTable {
 
     val addMemo: String
         get() = "ALTER TABLE $TABLE ADD COLUMN $COL_MEMO TEXT DEFAULT NULL"
+
+    val addMetadata: String
+        get() = "ALTER TABLE $TABLE ADD COLUMN $COL_METADATA TEXT DEFAULT NULL"
 }

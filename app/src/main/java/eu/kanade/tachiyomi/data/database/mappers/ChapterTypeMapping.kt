@@ -12,6 +12,9 @@ import com.pushtorefresh.storio.sqlite.queries.InsertQuery
 import com.pushtorefresh.storio.sqlite.queries.UpdateQuery
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.ChapterImpl
+import eu.kanade.tachiyomi.data.database.models.ChapterMetadata
+import eu.kanade.tachiyomi.data.database.models.applyMetadata
+import eu.kanade.tachiyomi.data.database.models.toMetadata
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_BOOKMARK
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_CHAPTER_NUMBER
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_DATE_FETCH
@@ -20,6 +23,7 @@ import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_ID
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_LAST_PAGE_READ
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_MANGA_ID
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_MEMO
+import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_METADATA
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_NAME
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_PAGES_LEFT
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable.COL_READ
@@ -63,6 +67,7 @@ class ChapterPutResolver : DefaultPutResolver<Chapter>() {
         put(COL_CHAPTER_NUMBER, obj.chapter_number)
         put(COL_SOURCE_ORDER, obj.source_order)
         put(COL_MEMO, Json.encodeToString(JsonObject.serializer(), obj.memo))
+        put(COL_METADATA, obj.toMetadata().encode())
     }
 }
 
@@ -85,6 +90,11 @@ class ChapterGetResolver : DefaultGetResolver<Chapter>() {
         memo = cursor.getStringOrNull(cursor.getColumnIndex(COL_MEMO))?.let {
             Json.decodeFromString(JsonObject.serializer(), it)
         } ?: JsonObject(emptyMap())
+        // Goes last, since it refines the chapter number and scanlator set above
+        cursor.getColumnIndex(COL_METADATA)
+            .takeIf { it >= 0 }
+            ?.let(cursor::getStringOrNull)
+            ?.let { applyMetadata(ChapterMetadata.decode(it)) }
     }
 }
 

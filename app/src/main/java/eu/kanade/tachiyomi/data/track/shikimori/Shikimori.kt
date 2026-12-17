@@ -122,7 +122,7 @@ class Shikimori(private val context: Context, id: Int) : TrackService(id) {
             saveCredentials(user.toString(), oauth.access_token)
             true
         } catch (e: java.lang.Exception) {
-            Timber.e(e)
+            Timber.e(e, "Failed to log in to Shikimori")
             logout()
             false
         }

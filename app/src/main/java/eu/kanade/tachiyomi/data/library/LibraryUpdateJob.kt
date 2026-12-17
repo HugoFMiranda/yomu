@@ -256,7 +256,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                         val networkManga = try {
                             val knownChapters = db.getChapters(manga).executeAsBlocking()
                                 .sortedBy { it.source_order }
-                            source.getMangaUpdate(manga.copy(), knownChapters, fetchDetails = true, fetchChapters = false).manga
+                            source.getMangaUpdate(manga.copy(), knownChapters, fetchDetails = true, fetchChapters = false).manga()
                         } catch (e: Throwable) {
                             // See updateMangaChapters: must catch Throwable, not just Exception.
                             Timber.e(e)
@@ -403,7 +403,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
             ensureActive()
             notifier.showProgressNotification(manga, progress, mangaToUpdate.size)
             val knownChapters = db.getChapters(manga).executeAsBlocking().sortedBy { it.source_order }
-            val fetchedChapters = source.getMangaUpdate(manga, knownChapters, fetchDetails = false, fetchChapters = true).chapters
+            val fetchedChapters = source.getMangaUpdate(manga, knownChapters, fetchDetails = false, fetchChapters = true).chapters()
 
             if (fetchedChapters.isNotEmpty()) {
                 val newChapters = syncChaptersWithSource(db, fetchedChapters, manga, source)

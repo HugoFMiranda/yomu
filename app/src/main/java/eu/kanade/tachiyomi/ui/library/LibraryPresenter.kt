@@ -443,7 +443,7 @@ class LibraryPresenter(
         }
         val tags = customFilters.filterTags
         if (tags.isNotEmpty()) {
-            val genres = item.manga.getGenres() ?: return false
+            val genres = item.manga.genres
             if (tags.none { tag -> genres.any { it.equals(tag, true) } }) return false
         }
         return true

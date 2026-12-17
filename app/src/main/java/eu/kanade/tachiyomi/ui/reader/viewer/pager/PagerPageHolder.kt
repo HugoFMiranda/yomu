@@ -343,7 +343,8 @@ class PagerPageHolder(
                         rootInsets?.bottomCutoutInset()?.toFloat() ?: 0f
                     }
                     val targetScale = (height.toFloat() - topInsets - bottomInsets) / sHeight.toFloat()
-                    animateScaleAndCenter(min(targetScale, minScale * 2), point)!!
+                    // Null when the image was recycled before this runs
+                    (animateScaleAndCenter(min(targetScale, minScale * 2), point) ?: return@postDelayed)
                         .withDuration(500)
                         .withEasing(SubsamplingScaleImageView.EASE_IN_OUT_QUAD)
                         .withInterruptible(true)

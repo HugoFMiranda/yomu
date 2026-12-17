@@ -63,6 +63,9 @@ interface Manga : SManga {
     val hideChapterTitles: Boolean
         get() = displayMode == CHAPTER_DISPLAY_NUMBER
 
+    val showChapterThumbnails: Boolean
+        get() = chapter_flags and CHAPTER_THUMBNAIL_MASK == CHAPTER_SHOW_THUMBNAIL
+
     val usesLocalSort: Boolean
         get() = chapter_flags and CHAPTER_SORT_LOCAL_MASK == CHAPTER_SORT_LOCAL
 
@@ -87,6 +90,9 @@ interface Manga : SManga {
     fun hideChapterTitle(preferences: PreferencesHelper): Boolean =
         if (usesLocalFilter) hideChapterTitles else preferences.hideChapterTitlesByDefault().get()
 
+    fun showChapterThumbnails(preferences: PreferencesHelper): Boolean =
+        if (usesLocalFilter) showChapterThumbnails else preferences.showChapterThumbnailsByDefault().get()
+
     fun showChapterTitle(defaultShow: Boolean): Boolean = chapter_flags and CHAPTER_DISPLAY_MASK == CHAPTER_DISPLAY_NUMBER
 
     fun seriesType(context: Context, sourceManager: SourceManager? = null): String {
@@ -99,11 +105,6 @@ interface Manga : SManga {
                 else -> R.string.manga
             },
         ).lowercase(Locale.getDefault())
-    }
-
-    override fun getGenres(): List<String>? {
-        return genre?.split(",")
-            ?.mapNotNull { tag -> tag.trim().takeUnless { it.isBlank() } }
     }
 
     fun getOriginalGenres(): List<String>? {
@@ -150,6 +151,13 @@ interface Manga : SManga {
      * read types
      */
     fun defaultReaderType(): Int {
+        when (readingMode) {
+            SManga.ReadingMode.RightToLeft -> return ReadingModeType.RIGHT_TO_LEFT.flagValue
+            SManga.ReadingMode.LeftToRight -> return ReadingModeType.LEFT_TO_RIGHT.flagValue
+            SManga.ReadingMode.LongStrip -> return ReadingModeType.WEBTOON.flagValue
+            // The source doesn't say, so guess
+            null -> {}
+        }
         val sourceName = Injekt.get<SourceManager>().getOrStub(source).name
         val currentTags = genre?.split(",")?.map { it.trim().lowercase(Locale.US) } ?: emptyList()
         return if (currentTags.any
@@ -250,6 +258,10 @@ interface Manga : SManga {
         get() = chapter_flags and CHAPTER_DISPLAY_MASK
         set(mode) = setChapterFlags(mode, CHAPTER_DISPLAY_MASK)
 
+    fun setShowChapterThumbnails(show: Boolean) {
+        setChapterFlags(if (show) CHAPTER_SHOW_THUMBNAIL else 0, CHAPTER_THUMBNAIL_MASK)
+    }
+
     var readFilter: Int
         get() = chapter_flags and CHAPTER_READ_MASK
         set(filter) = setChapterFlags(filter, CHAPTER_READ_MASK)
@@ -322,6 +334,9 @@ interface Manga : SManga {
         const val CHAPTER_DISPLAY_NAME = 0x00000000
         const val CHAPTER_DISPLAY_NUMBER = 0x00100000
         const val CHAPTER_DISPLAY_MASK = 0x00100000
+
+        const val CHAPTER_SHOW_THUMBNAIL = 0x00200000
+        const val CHAPTER_THUMBNAIL_MASK = 0x00200000
 
         const val TYPE_MANGA = 1
         const val TYPE_MANHWA = 2

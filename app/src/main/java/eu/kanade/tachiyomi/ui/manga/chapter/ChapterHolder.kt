@@ -6,11 +6,17 @@ import android.content.res.ColorStateList
 import android.view.View
 import androidx.core.animation.doOnEnd
 import androidx.core.animation.doOnStart
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
+import coil.dispose
+import coil.load
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.download.model.Download
+import eu.kanade.tachiyomi.data.image.coil.ChapterThumbnailImage
 import eu.kanade.tachiyomi.databinding.ChaptersItemBinding
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsAdapter
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
@@ -18,6 +24,10 @@ import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterNa
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import kotlin.math.roundToInt
+
+// What extensions add to the name themselves in apps that don't know about chapter music
+private const val MUSIC_SYMBOL = "♫"
 
 class ChapterHolder(
     view: View,
@@ -73,6 +83,10 @@ class ChapterHolder(
             statuses.add(chapter.scanlator!!)
         }
 
+        if (chapter.hasMusic && adapter.preferences.showChapterMusic().get()) statuses.add(MUSIC_SYMBOL)
+
+        bindThumbnail(chapter, manga)
+
         if (binding.frontView.translationX == 0f) {
             binding.read.setImageResource(
                 if (item.read) R.drawable.ic_eye_off_24dp else R.drawable.ic_eye_24dp,
@@ -99,6 +113,29 @@ class ChapterHolder(
         resetFrontView()
         if (flexibleAdapterPosition == 1) {
             if (!adapter.hasShownSwipeTut.get()) showSlideAnimation()
+        }
+    }
+
+    private fun bindThumbnail(chapter: Chapter, manga: Manga) {
+        val view = binding.chapterThumbnail
+        val thumbnail = chapter.thumbnail?.takeIf { manga.showChapterThumbnails(adapter.preferences) }
+        view.isVisible = thumbnail != null
+        if (thumbnail == null) {
+            view.dispose()
+            view.setImageDrawable(null)
+            return
+        }
+
+        // All the same width, so titles line up
+        val ratio = adapter.presenter.chapterThumbnailRatio
+        val thumbnailWidth = (view.layoutParams.height * ratio).roundToInt()
+        if (view.layoutParams.width != thumbnailWidth) {
+            view.updateLayoutParams { width = thumbnailWidth }
+        }
+        val placeholder = view.context.getResourceColor(R.attr.colorSurfaceVariant).toDrawable()
+        view.load(ChapterThumbnailImage(manga.source, thumbnail.url)) {
+            placeholder(placeholder)
+            error(placeholder)
         }
     }
 

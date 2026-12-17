@@ -20,7 +20,7 @@ class DbOpenCallback : SupportSQLiteOpenHelper.Callback(DATABASE_VERSION) {
         /**
          * Version of the database.
          */
-        const val DATABASE_VERSION = 20
+        const val DATABASE_VERSION = 21
     }
 
     override fun onOpen(db: SupportSQLiteDatabase) {
@@ -123,6 +123,10 @@ class DbOpenCallback : SupportSQLiteOpenHelper.Callback(DATABASE_VERSION) {
         }
         if (oldVersion < 20) {
             db.execSQL(MangaTable.addMemo)
+        }
+        if (oldVersion < 21) {
+            db.execSQL(MangaTable.addMetadata)
+            db.execSQL(ChapterTable.addMetadata)
         }
     }
 

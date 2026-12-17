@@ -137,6 +137,21 @@ the combined `Source.getMangaUpdate` API (its default bridges old suspend/
 Rx extensions). When touching this area, port from Mihon rather than
 patching legacy J2K code. ExtensionManager/Installer UI flows remain J2K.
 
+The source API is tachiyomix **1.7**, although Mihon's loader and every
+extension still declare 1.6: extensions find the 1.7 members by reflection,
+one at a time, and start using each one they find. So never add a 1.7+
+member without handling what extensions then put in it.
+- `SMangaUpdate` holds suspend callbacks. The fetching may happen in
+  `.manga()`/`.chapters()`, so call them inside the error handling.
+- New manga/chapter fields that nothing queries live as JSON in
+  `manga_metadata`/`chapter_metadata` (`MangaMetadata`, `ChapterMetadata`),
+  so a new one needs no migration. Backups use Mihon's proto numbers.
+- Adding a chapter column means adding a `Null as` line to
+  `getAllRecentsType`, or its UNION breaks the recents tab.
+- A page from a source may have no index: number pages ourselves.
+- `related`, `musicRequest` and music playback are accepted but unused, like
+  in Mihon. Marking chapters with music is a setting, off by default.
+
 Repo signing keys (from the v2 store index, else `repo.json` meta) are
 enforced like Mihon: a downloaded apk must be signed with its repo's key
 before it's installed, and an installed extension is only offered updates
