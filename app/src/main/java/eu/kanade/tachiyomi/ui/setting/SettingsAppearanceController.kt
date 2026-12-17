@@ -122,6 +122,11 @@ class SettingsAppearanceController : SettingsController() {
                 defaultValue = true
             }
             switchPreference {
+                bindTo(preferences.showChapterThumbnailsByDefault())
+                titleRes = R.string.show_chapter_thumbnails
+                summaryRes = R.string.show_chapter_thumbnails_summary
+            }
+            switchPreference {
                 bindTo(preferences.showChapterMusic())
                 titleRes = R.string.mark_chapters_with_music
             }

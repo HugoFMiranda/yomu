@@ -589,13 +589,14 @@ class MangaDetailsPresenter(
             ) || !manga.usesLocalSort
     }
 
-    fun mangaFilterMatchesDefault(): Boolean {
+    fun mangaFilterMatchesDefault(): Boolean = chapterFilterMatchesDefault() && !manga.usesLocalThumbnails
+
+    private fun chapterFilterMatchesDefault(): Boolean {
         return (
             manga.readFilter == preferences.filterChapterByRead().get() &&
                 manga.downloadedFilter == preferences.filterChapterByDownloaded().get() &&
                 manga.bookmarkedFilter == preferences.filterChapterByBookmarked().get() &&
-                manga.hideChapterTitles == preferences.hideChapterTitlesByDefault().get() &&
-                manga.showChapterThumbnails == preferences.showChapterThumbnailsByDefault().get()
+                manga.hideChapterTitles == preferences.hideChapterTitlesByDefault().get()
             ) || !manga.usesLocalFilter
     }
 
@@ -628,7 +629,7 @@ class MangaDetailsPresenter(
             TriStateCheckBox.State.IGNORE -> Manga.CHAPTER_SHOW_NOT_BOOKMARKED
             else -> Manga.SHOW_ALL
         }
-        if (mangaFilterMatchesDefault()) {
+        if (chapterFilterMatchesDefault()) {
             manga.setFilterToGlobal()
         }
         asyncUpdateMangaAndChapters()
@@ -641,20 +642,23 @@ class MangaDetailsPresenter(
     fun hideTitle(hide: Boolean) {
         startLocalFilter()
         manga.displayMode = if (hide) Manga.CHAPTER_DISPLAY_NUMBER else Manga.CHAPTER_DISPLAY_NAME
+        if (chapterFilterMatchesDefault()) {
+            manga.setFilterToGlobal()
+        }
         saveDisplayFlags()
     }
 
     /** Sets whether chapters show the thumbnail their source has for them. */
     fun showThumbnails(show: Boolean) {
-        startLocalFilter()
-        manga.setShowChapterThumbnails(show)
+        if (show == preferences.showChapterThumbnailsByDefault().get()) {
+            manga.setThumbnailsToGlobal()
+        } else {
+            manga.setShowChapterThumbnails(show)
+        }
         saveDisplayFlags()
     }
 
     private fun saveDisplayFlags() {
-        if (mangaFilterMatchesDefault()) {
-            manga.setFilterToGlobal()
-        }
         db.updateChapterFlags(manga).executeAsBlocking()
         view?.refreshAdapter()
     }
@@ -670,12 +674,12 @@ class MangaDetailsPresenter(
         } else {
             Manga.CHAPTER_DISPLAY_NAME
         }
-        manga.setShowChapterThumbnails(preferences.showChapterThumbnailsByDefault().get())
         manga.setFilterToLocal()
     }
 
     fun resetFilterToDefault() {
         manga.setFilterToGlobal()
+        manga.setThumbnailsToGlobal()
         asyncUpdateMangaAndChapters()
     }
 
@@ -708,6 +712,7 @@ class MangaDetailsPresenter(
         preferences.hideChapterTitlesByDefault().set(manga.hideChapterTitle(preferences))
         preferences.showChapterThumbnailsByDefault().set(manga.showChapterThumbnails(preferences))
         manga.setFilterToGlobal()
+        manga.setThumbnailsToGlobal()
         asyncUpdateMangaAndChapters()
     }
 

@@ -599,6 +599,7 @@
     <string name="show_read_chapters">Show read chapters</string>
     <string name="hide_chapter_titles">Hide chapter titles</string>
     <string name="show_chapter_thumbnails">Show chapter thumbnails</string>
+    <string name="show_chapter_thumbnails_summary">Only for sources that provide them. Each series can have its own choice in Sort &amp; Filter</string>
     <string name="highest_content_rating">Highest content rating</string>
     <string name="highest_content_rating_info">Only extensions that support content ratings follow this</string>
     <string name="content_rating_everyone">Everyone</string>

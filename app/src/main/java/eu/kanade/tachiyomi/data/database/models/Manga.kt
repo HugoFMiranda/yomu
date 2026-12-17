@@ -63,8 +63,8 @@ interface Manga : SManga {
     val hideChapterTitles: Boolean
         get() = displayMode == CHAPTER_DISPLAY_NUMBER
 
-    val showChapterThumbnails: Boolean
-        get() = chapter_flags and CHAPTER_THUMBNAIL_MASK == CHAPTER_SHOW_THUMBNAIL
+    val usesLocalThumbnails: Boolean
+        get() = chapter_flags and CHAPTER_THUMBNAIL_MASK != CHAPTER_THUMBNAIL_GLOBAL
 
     val usesLocalSort: Boolean
         get() = chapter_flags and CHAPTER_SORT_LOCAL_MASK == CHAPTER_SORT_LOCAL
@@ -91,7 +91,11 @@ interface Manga : SManga {
         if (usesLocalFilter) hideChapterTitles else preferences.hideChapterTitlesByDefault().get()
 
     fun showChapterThumbnails(preferences: PreferencesHelper): Boolean =
-        if (usesLocalFilter) showChapterThumbnails else preferences.showChapterThumbnailsByDefault().get()
+        if (usesLocalThumbnails) {
+            chapter_flags and CHAPTER_THUMBNAIL_MASK == CHAPTER_SHOW_THUMBNAIL
+        } else {
+            preferences.showChapterThumbnailsByDefault().get()
+        }
 
     fun showChapterTitle(defaultShow: Boolean): Boolean = chapter_flags and CHAPTER_DISPLAY_MASK == CHAPTER_DISPLAY_NUMBER
 
@@ -258,9 +262,12 @@ interface Manga : SManga {
         get() = chapter_flags and CHAPTER_DISPLAY_MASK
         set(mode) = setChapterFlags(mode, CHAPTER_DISPLAY_MASK)
 
+    /** Unlike the filters, this follows the setting on its own, even if the series has its own filters */
     fun setShowChapterThumbnails(show: Boolean) {
-        setChapterFlags(if (show) CHAPTER_SHOW_THUMBNAIL else 0, CHAPTER_THUMBNAIL_MASK)
+        setChapterFlags(if (show) CHAPTER_SHOW_THUMBNAIL else CHAPTER_HIDE_THUMBNAIL, CHAPTER_THUMBNAIL_MASK)
     }
+
+    fun setThumbnailsToGlobal() = setChapterFlags(CHAPTER_THUMBNAIL_GLOBAL, CHAPTER_THUMBNAIL_MASK)
 
     var readFilter: Int
         get() = chapter_flags and CHAPTER_READ_MASK
@@ -335,8 +342,10 @@ interface Manga : SManga {
         const val CHAPTER_DISPLAY_NUMBER = 0x00100000
         const val CHAPTER_DISPLAY_MASK = 0x00100000
 
+        const val CHAPTER_THUMBNAIL_GLOBAL = 0x00000000
         const val CHAPTER_SHOW_THUMBNAIL = 0x00200000
-        const val CHAPTER_THUMBNAIL_MASK = 0x00200000
+        const val CHAPTER_HIDE_THUMBNAIL = 0x00400000
+        const val CHAPTER_THUMBNAIL_MASK = 0x00600000
 
         const val TYPE_MANGA = 1
         const val TYPE_MANHWA = 2
