@@ -115,7 +115,7 @@ open class GlobalSearchPresenter(
         }
 
         val languages = preferences.enabledLanguages().get()
-        val filterSources = extensionManager.installedExtensionsFlow.value
+        val filterSources = extensionManager.getInstalledExtensions()
             .filter { it.pkgName == filter }
             .flatMap { it.sources }
             .filter { it.lang in languages }

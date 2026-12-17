@@ -94,8 +94,8 @@ class RepoPresenter(
     fun renameRepo(repo: String, name: String): Boolean {
         if (!repo.equals(name, true)) {
             if (isInvalidRepo(name)) return false
-            repos -= repo
-            repos += name
+            // In one go, since a repo that goes missing takes the trust in its extensions with it
+            repos = repos - repo + name
             controller.updateRepos()
         }
         return true

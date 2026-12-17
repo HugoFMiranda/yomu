@@ -958,7 +958,6 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 try {
                     extensionManager.findAvailableExtensions()
                     val pendingUpdates = ExtensionApi().checkForUpdates(
-                        this@MainActivity,
                         extensionManager.availableExtensionsFlow.value.takeIf { it.isNotEmpty() },
                     )
                     preferences.extensionUpdatesCount().set(pendingUpdates.size)

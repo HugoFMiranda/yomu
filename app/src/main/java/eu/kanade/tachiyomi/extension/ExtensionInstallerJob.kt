@@ -91,6 +91,7 @@ class ExtensionInstallerJob(val context: Context, workerParams: WorkerParameters
             Timber.e(e, "Cannot decode string")
             null
         } ?: return Result.failure()
+        extensionManager.awaitLoaded()
         val list = infos.filter {
             val installedExt = extensionManager.installedExtensionsFlow.value.find { installed ->
                 installed.pkgName == it.pkgName

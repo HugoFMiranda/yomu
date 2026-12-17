@@ -395,7 +395,7 @@ class SettingsAdvancedController : SettingsController() {
 
                 onClick {
                     trustExtension.revokeAll()
-                    activity?.toast(R.string.requires_app_restart)
+                    activity?.toast(R.string.ext_trust_revoked)
                 }
             }
         }

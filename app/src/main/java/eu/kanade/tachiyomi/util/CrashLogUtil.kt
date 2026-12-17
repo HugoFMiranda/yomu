@@ -63,7 +63,7 @@ class CrashLogUtil(private val context: Context) {
 
     private fun getExtensionsInfo(): String {
         val extensionManager: ExtensionManager = Injekt.get()
-        val installedExtensions = extensionManager.installedExtensionsFlow.value
+        val installedExtensions = extensionManager.getInstalledExtensions()
         val availableExtensions = extensionManager.availableExtensionsFlow.value
 
         val extensionInfoList = mutableListOf<String>()

@@ -573,7 +573,8 @@ class BrowseController :
             setBottomPadding()
             updateTitleAndMenu()
             if (showingExtensions) {
-                binding.bottomSheet.root.fetchOnlineExtensionsIfNeeded()
+                // Anything found while the user was elsewhere, such as changing the repos
+                binding.bottomSheet.root.showRepoIssues()
             }
         }
     }

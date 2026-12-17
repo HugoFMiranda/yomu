@@ -21,20 +21,32 @@ import eu.kanade.tachiyomi.extension.util.TrustExtension
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.extension.ExtensionIntallInfo
 import eu.kanade.tachiyomi.util.storage.getUriCompat
-import eu.kanade.tachiyomi.util.system.launchNow
+import eu.kanade.tachiyomi.util.system.awaitBlocking
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.withUIContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.async
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.parcelize.Parcelize
 import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The manager of extensions installed as another apk which extend the available sources. It handles
@@ -110,24 +122,83 @@ class ExtensionManager(
     private val _untrustedExtensionsFlow = MutableStateFlow(emptyList<Extension.Untrusted>())
     val untrustedExtensionsFlow = _untrustedExtensionsFlow.asStateFlow()
 
+    private val _notLoadedExtensionsFlow = MutableStateFlow(emptyList<Extension.NotLoaded>())
+    val notLoadedExtensionsFlow = _notLoadedExtensionsFlow.asStateFlow()
+
+    private val loaded = CompletableDeferred<Unit>()
+
+    // A full load replaces every list, so whatever else changes them waits for it instead of being overwritten
+    private val loadMutex = Mutex()
+
+    /** Counts the fetches of the available extensions, so that only the last one is used. */
+    private val lastFetch = AtomicInteger()
+
+    // A view of its own, so that threads blocked on the extensions can't keep them from loading
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(LOAD_PARALLELISM))
+
     init {
-        initExtensions()
         ExtensionInstallReceiver(InstallationListener()).register(context)
+
+        // Everything the load decision rests on can change while running, so decide again when it does
+        scope.launch {
+            combine(
+                preferences.trustedExtensions().asFlow(),
+                preferences.extensionRepoKeys().asFlow(),
+                preferences.extensionRepos().asFlow(),
+                preferences.showNsfwSources().asFlow(),
+            ) { trusted, repoKeys, repos, showNsfw -> listOf(trusted, repoKeys, repos, showNsfw) }
+                .distinctUntilChanged()
+                .conflate()
+                .collect { loadExtensions() }
+        }
+
+        // Looks at a new repo right away, so that what's already installed from it gets trusted
+        scope.launch {
+            preferences.extensionRepos().asFlow()
+                .distinctUntilChanged()
+                .drop(1)
+                .collectLatest {
+                    trustExtension.forgetRemovedRepos()
+                    findAvailableExtensions()
+                }
+        }
     }
 
     /**
-     * Loads and registers the installed extensions.
+     * Loads and registers the installed extensions. Safe to call again: every extension is judged
+     * again, while those that still pass keep the sources they already had.
      */
-    private fun initExtensions() {
-        val extensions = ExtensionLoader.loadExtensions(context)
+    private suspend fun loadExtensions() {
+        loadMutex.withLock {
+            try {
+                val results = ExtensionLoader.loadExtensions(
+                    context,
+                    alreadyLoaded = _installedExtensionsFlow.value.associateBy { it.pkgName },
+                )
+                _untrustedExtensionsFlow.value = results.filterIsInstance<LoadResult.Untrusted>().map { it.extension }
+                _notLoadedExtensionsFlow.value = results.filterIsInstance<LoadResult.Failed>().map { it.extension }
+                _installedExtensionsFlow.value = results.filterIsInstance<LoadResult.Success>().map { it.extension }
+                trustExtension.rememberSignatures(_installedExtensionsFlow.value)
+                refreshStatuses()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                Timber.e(e, "Failed to load extensions")
+            } finally {
+                // Release anything waiting for the extensions, whether or not they loaded
+                loaded.complete(Unit)
+            }
+        }
+        emitToInstaller("Finished/Loaded", (InstallStep.Done to null))
+    }
 
-        _installedExtensionsFlow.value = extensions
-            .filterIsInstance<LoadResult.Success>()
-            .map { it.extension }
+    /** Suspends until the installed extensions were loaded for the first time. */
+    suspend fun awaitLoaded() = loaded.await()
 
-        _untrustedExtensionsFlow.value = extensions
-            .filterIsInstance<LoadResult.Untrusted>()
-            .map { it.extension }
+    /** The installed extensions, blocking until they were loaded for the first time. */
+    fun getInstalledExtensions(): List<Extension.Installed> {
+        loaded.awaitBlocking()
+        return installedExtensionsFlow.value
     }
 
     fun isInstalledByApp(extension: Extension.Available): Boolean {
@@ -138,8 +209,11 @@ class ExtensionManager(
      * Finds the available extensions in the [api] and updates [availableExtensionsFlow].
      */
     suspend fun findAvailableExtensions() {
+        val fetch = lastFetch.incrementAndGet()
         val extensions: List<Extension.Available> = try {
             api.findExtensions()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Timber.e(e, context.getString(R.string.extension_api_error))
             withUIContext { context.toast(R.string.extension_api_error) }
@@ -147,8 +221,13 @@ class ExtensionManager(
         }
         enableAdditionalSubLanguages(extensions)
 
-        _availableExtensionsFlow.value = extensions
-        updatedInstalledExtensionsStatuses(extensions)
+        awaitLoaded()
+        loadMutex.withLock {
+            // The repos may have changed since, and that newer fetch may have been the faster one
+            if (fetch != lastFetch.get()) return
+            _availableExtensionsFlow.value = extensions
+            updatedInstalledExtensionsStatuses(extensions)
+        }
         setupAvailableSourcesMap()
         emitToInstaller("Finished/Available/${extensions.size}", (InstallStep.Done to null))
     }
@@ -204,7 +283,9 @@ class ExtensionManager(
      * returned once until the app is restarted.
      */
     fun takeNewRepoIssues(): Map<String, ExtensionRepoIssue> {
-        val newIssues = api.repoIssues.filter { (repoUrl, issue) -> reportedRepoIssues[repoUrl] != issue }
+        val repos = preferences.extensionRepos().get()
+        val newIssues = api.repoIssues
+            .filter { (repoUrl, issue) -> repoUrl in repos && reportedRepoIssues[repoUrl] != issue }
         reportedRepoIssues = reportedRepoIssues + newIssues
         return newIssues
     }
@@ -213,6 +294,12 @@ class ExtensionManager(
     fun moveReposToStoreIndex(repoUrls: Set<String>) {
         val preference = preferences.extensionRepos()
         preference.set(preference.get().map { if (it in repoUrls) it.toStoreIndexUrl() else it }.toSet())
+    }
+
+    /** Checks for updates again in what was last fetched, if anything was. */
+    private fun refreshStatuses() {
+        val available = availableExtensionsFlow.value
+        if (available.isNotEmpty()) updatedInstalledExtensionsStatuses(available)
     }
 
     /**
@@ -368,64 +455,52 @@ class ExtensionManager(
     }
 
     /**
-     * Adds the given extension to the list of trusted extensions. It also loads in background the
-     * now trusted extensions.
+     * Adds the given extension to the list of trusted extensions, which loads it in background.
      *
      * @param pkgName the package name of the extension to trust
      * @param versionCode the version code of the extension to trust
      * @param signatureHash the signature hash of the extension to trust
      */
     fun trust(pkgName: String, versionCode: Long, signatureHash: String) {
-        val untrustedPkgNames = untrustedExtensionsFlow.value.map { it.pkgName }.toSet()
-        if (pkgName !in untrustedPkgNames) return
+        if (untrustedExtensionsFlow.value.none { it.pkgName == pkgName }) return
 
+        // Loading it is left to the reload the change triggers
         trustExtension.trust(pkgName, versionCode, signatureHash)
-
-        val nowTrustedExtensions = untrustedExtensionsFlow.value
-            .filter { it.pkgName == pkgName && it.versionCode == versionCode }
-        _untrustedExtensionsFlow.value -= nowTrustedExtensions
-
-        launchNow {
-            nowTrustedExtensions
-                .map { extension ->
-                    async { ExtensionLoader.loadExtensionFromPkgName(context, extension.pkgName) }.await()
-                }
-                .filterIsInstance<LoadResult.Success>()
-                .forEach { registerNewExtension(it.extension) }
-        }
     }
 
     /**
-     * Registers the given extension in this and the source managers.
-     *
-     * @param extension The extension to be registered.
+     * Loads the extension with the given package name, replacing whatever was registered for it.
+     * Does nothing for any other app.
      */
-    private fun registerNewExtension(extension: Extension.Installed) {
-        _installedExtensionsFlow.value += extension
-        emitToInstaller(
-            "Finished/${extension.pkgName}",
-            ExtensionIntallInfo(InstallStep.Installed, null),
-        )
+    private suspend fun registerExtension(pkgName: String) {
+        loadMutex.withLock {
+            val result = ExtensionLoader.loadExtensionFromPkgName(context, pkgName)
+            if (result is LoadResult.Ignored && !isRegistered(pkgName)) return
+
+            setExtension(pkgName, result)
+            trustExtension.rememberSignatures(_installedExtensionsFlow.value)
+            updatePendingUpdatesCount()
+        }
+        emitToInstaller("Finished/$pkgName", ExtensionIntallInfo(InstallStep.Installed, null))
     }
 
-    /**
-     * Registers the given updated extension in this and the source managers previously removing
-     * the outdated ones.
-     *
-     * @param extension The extension to be registered.
-     */
-    private fun registerUpdatedExtension(extension: Extension.Installed) {
-        val mutInstalledExtensions = _installedExtensionsFlow.value.toMutableList()
-        val oldExtension = mutInstalledExtensions.find { it.pkgName == extension.pkgName }
-        if (oldExtension != null) {
-            mutInstalledExtensions -= oldExtension
-        }
-        mutInstalledExtensions += extension
-        _installedExtensionsFlow.value = mutInstalledExtensions
-        emitToInstaller(
-            "Finished/${extension.pkgName}",
-            ExtensionIntallInfo(InstallStep.Installed, null),
-        )
+    private fun isRegistered(pkgName: String): Boolean {
+        return (installedExtensionsFlow.value + untrustedExtensionsFlow.value + notLoadedExtensionsFlow.value)
+            .any { it.pkgName == pkgName }
+    }
+
+    /** Files the extension under the list [result] belongs in, and only there. */
+    private fun setExtension(pkgName: String, result: LoadResult) {
+        _untrustedExtensionsFlow.value = _untrustedExtensionsFlow.value.filterNot { it.pkgName == pkgName } +
+            listOfNotNull((result as? LoadResult.Untrusted)?.extension)
+        _notLoadedExtensionsFlow.value = _notLoadedExtensionsFlow.value.filterNot { it.pkgName == pkgName } +
+            listOfNotNull((result as? LoadResult.Failed)?.extension)
+        _installedExtensionsFlow.value = _installedExtensionsFlow.value.filterNot { it.pkgName == pkgName } +
+            listOfNotNull((result as? LoadResult.Success)?.extension?.withUpdateCheck())
+    }
+
+    private fun updatePendingUpdatesCount() {
+        preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate })
     }
 
     fun emitToInstaller(name: String, extensionInfo: ExtensionIntallInfo) =
@@ -437,14 +512,10 @@ class ExtensionManager(
      *
      * @param pkgName The package name of the uninstalled application.
      */
-    private fun unregisterExtension(pkgName: String) {
-        val installedExtension = installedExtensionsFlow.value.find { it.pkgName == pkgName }
-        if (installedExtension != null) {
-            _installedExtensionsFlow.value -= installedExtension
-        }
-        val untrustedExtension = untrustedExtensionsFlow.value.find { it.pkgName == pkgName }
-        if (untrustedExtension != null) {
-            _untrustedExtensionsFlow.value -= untrustedExtension
+    private suspend fun unregisterExtension(pkgName: String) {
+        loadMutex.withLock {
+            setExtension(pkgName, LoadResult.Ignored)
+            updatePendingUpdatesCount()
         }
         installer.emitToFlow("Uninstalled/$pkgName", ExtensionIntallInfo(InstallStep.Done, null))
     }
@@ -454,27 +525,12 @@ class ExtensionManager(
      */
     private inner class InstallationListener : ExtensionInstallReceiver.Listener {
 
-        override fun onExtensionInstalled(extension: Extension.Installed) {
-            registerNewExtension(extension.withUpdateCheck())
-            preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate })
-        }
-
-        override fun onExtensionUpdated(extension: Extension.Installed) {
-            registerUpdatedExtension(extension.withUpdateCheck())
-            preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate })
-        }
-
-        override fun onExtensionUntrusted(extension: Extension.Untrusted) {
-            val installedExtension = _installedExtensionsFlow.value
-                .find { it.pkgName == extension.pkgName }
-                ?: return
-            _installedExtensionsFlow.value -= installedExtension
-            _untrustedExtensionsFlow.value += extension
+        override fun onPackageInstalled(pkgName: String) {
+            scope.launch { registerExtension(pkgName) }
         }
 
         override fun onPackageUninstalled(pkgName: String) {
-            unregisterExtension(pkgName)
-            preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate })
+            scope.launch { unregisterExtension(pkgName) }
         }
     }
 
@@ -515,6 +571,8 @@ class ExtensionManager(
     }
 
     companion object {
+        private const val LOAD_PARALLELISM = 4
+
         fun canAutoInstallUpdates(checkIfShizukuIsRunning: Boolean = false): Boolean {
             val prefs = Injekt.get<PreferencesHelper>().extensionInstaller().get()
             return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ||

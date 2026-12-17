@@ -1,12 +1,11 @@
 package eu.kanade.tachiyomi.extension.api
 
-import android.content.Context
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
-import eu.kanade.tachiyomi.extension.model.LoadResult
 import eu.kanade.tachiyomi.extension.model.findUpdateCandidate
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
+import eu.kanade.tachiyomi.extension.util.TrustExtension
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
@@ -32,6 +31,7 @@ internal class ExtensionApi {
     private val json: Json by injectLazy()
     private val networkService: NetworkHelper by injectLazy()
     private val preferences: PreferencesHelper by injectLazy()
+    private val trustExtension: TrustExtension by injectLazy()
     private val protoBuf = ProtoBuf
 
     /** Icon each v2 store advertises, by repo base url, as of the last fetch. */
@@ -69,6 +69,9 @@ internal class ExtensionApi {
             } else {
                 getExtensionsFromBaseUrl(repoBaseUrl)
             }
+            // The key may have been filled in from the repo's descriptor, so this can't be done any earlier
+            result.extensions.firstNotNullOfOrNull { it.signingKey }
+                ?.let { trustExtension.rememberRepoKey(repoBaseUrl, it) }
             result.copy(extensions = result.extensions.filterSupportedLibVersion())
         } catch (e: CancellationException) {
             throw e
@@ -199,16 +202,13 @@ internal class ExtensionApi {
         }
     }
 
-    suspend fun checkForUpdates(context: Context, prefetchedExtensions: List<Extension.Available>? = null): List<Extension.Available> {
+    suspend fun checkForUpdates(prefetchedExtensions: List<Extension.Available>? = null): List<Extension.Available> {
         return withIOContext {
             val extensions = prefetchedExtensions ?: findExtensions()
 
             val extensionManager: ExtensionManager = Injekt.get()
-            val installedExtensions = extensionManager.installedExtensionsFlow.value.ifEmpty {
-                ExtensionLoader.loadExtensionAsync(context)
-                    .filterIsInstance<LoadResult.Success>()
-                    .map { it.extension }
-            }
+            extensionManager.awaitLoaded()
+            val installedExtensions = extensionManager.installedExtensionsFlow.value
 
             val extensionsWithUpdate = mutableListOf<Extension.Available>()
             for (installedExt in installedExtensions) {

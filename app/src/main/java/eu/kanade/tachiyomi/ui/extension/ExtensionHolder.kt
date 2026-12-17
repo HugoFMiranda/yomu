@@ -93,6 +93,7 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
         binding.version.text = infoText.joinToString(" • ")
         binding.lang.text = LocaleHelper.getDisplayName(extension.lang)
         binding.warning.text = when {
+            extension is Extension.NotLoaded -> itemView.context.getString(R.string.extension_not_loaded)
             extension.isNsfw -> itemView.context.getString(R.string.nsfw_short)
             else -> ""
         }.uppercase(Locale.ROOT)
@@ -108,6 +109,9 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
             }
         } else if (extension is Extension.Installed) {
             binding.sourceImage.load(extension.icon)
+        } else {
+            // Otherwise it would keep the icon of the extension this view showed before
+            binding.sourceImage.setImageDrawable(null)
         }
         bindButton(item)
     }
@@ -158,6 +162,9 @@ class ExtensionHolder(view: View, val adapter: ExtensionAdapter) :
         } else if (extension is Extension.Untrusted) {
             resetStrokeColor()
             setText(R.string.trust)
+        } else if (extension is Extension.NotLoaded) {
+            resetStrokeColor()
+            setText(R.string.extension_details)
         } else {
             resetStrokeColor()
             setText(if (adapter.installPrivately) R.string.add else R.string.install)

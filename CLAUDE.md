@@ -158,6 +158,17 @@ before it's installed, and an installed extension is only offered updates
 from repos whose key it's signed with. Unlike Mihon, repos that publish no
 key at all (bare `index.min.json`) are still accepted, unchecked.
 
+Loading follows Mihon: in the background, again whenever repos, trust or the
+NSFW setting change, and a failed extension is listed with its reason.
+- Extensions signed with an added repo's key are trusted. `TrustExtension`
+  keeps the first key a repo publishes and, unlike Mihon, never takes a later
+  one by itself, nor a changed signature of a known extension.
+- `SourceManager`'s getters block until sources are loaded, since most callers
+  can't suspend and would take "not loaded yet" for "not installed". Don't
+  read `installedExtensionsFlow.value` early: use `awaitLoaded()` or
+  `getInstalledExtensions()`. Nothing that runs while an extension is created
+  may call either.
+
 `CloudflareInterceptor` follows Mihon's, except the challenge-event bridge:
 Mihon uses an isolated JS world (androidx.webkit 1.18); we're on 1.14, so it
 uses an origin-scoped `addWebMessageListener`, falling back to

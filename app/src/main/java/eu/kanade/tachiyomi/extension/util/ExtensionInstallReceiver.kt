@@ -7,19 +7,12 @@ import android.content.IntentFilter
 import android.net.Uri
 import androidx.core.content.ContextCompat
 import eu.kanade.tachiyomi.BuildConfig
-import eu.kanade.tachiyomi.extension.model.Extension
-import eu.kanade.tachiyomi.extension.model.LoadResult
-import eu.kanade.tachiyomi.util.system.launchNow
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.async
 
 /**
- * Broadcast receiver that listens for the system's packages installed, updated or removed, and only
- * notifies the given [listener] when the package is an extension.
+ * Broadcast receiver that listens for packages installed, updated or removed, in the system or
+ * privately by the app.
  *
- * @param listener The listener that should be notified of extension installation events.
+ * @param listener The listener that should be notified of those events.
  */
 internal class ExtensionInstallReceiver(private val listener: Listener) :
     BroadcastReceiver() {
@@ -45,8 +38,7 @@ internal class ExtensionInstallReceiver(private val listener: Listener) :
     }
 
     /**
-     * Called when one of the events of the [filter] is received. When the package is an extension,
-     * it's loaded in background and it notifies the [listener] when finished.
+     * Called when one of the events of the [filter] is received.
      */
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent == null) return
@@ -54,23 +46,11 @@ internal class ExtensionInstallReceiver(private val listener: Listener) :
         when (intent.action) {
             Intent.ACTION_PACKAGE_ADDED, ACTION_EXTENSION_ADDED -> {
                 if (!isReplacing(intent)) {
-                    launchNow {
-                        when (val result = getExtensionFromIntent(context, intent)) {
-                            is LoadResult.Success -> listener.onExtensionInstalled(result.extension)
-                            is LoadResult.Untrusted -> listener.onExtensionUntrusted(result.extension)
-                            else -> {}
-                        }
-                    }
+                    getPackageNameFromIntent(intent)?.let(listener::onPackageInstalled)
                 }
             }
             Intent.ACTION_PACKAGE_REPLACED, ACTION_EXTENSION_REPLACED -> {
-                launchNow {
-                    when (val result = getExtensionFromIntent(context, intent)) {
-                        is LoadResult.Success -> listener.onExtensionUpdated(result.extension)
-                        is LoadResult.Untrusted -> listener.onExtensionUntrusted(result.extension)
-                        else -> {}
-                    }
-                }
+                getPackageNameFromIntent(intent)?.let(listener::onPackageInstalled)
             }
             Intent.ACTION_PACKAGE_REMOVED, ACTION_EXTENSION_REMOVED -> {
                 if (!isReplacing(intent)) {
@@ -93,18 +73,6 @@ internal class ExtensionInstallReceiver(private val listener: Listener) :
     }
 
     /**
-     * Returns the extension triggered by the given intent.
-     *
-     * @param context The application context.
-     * @param intent The intent containing the package name of the extension.
-     */
-    private suspend fun getExtensionFromIntent(context: Context, intent: Intent?): LoadResult {
-        val pkgName = getPackageNameFromIntent(intent)
-            ?: return LoadResult.Error
-        return GlobalScope.async(Dispatchers.Default, CoroutineStart.DEFAULT) { ExtensionLoader.loadExtensionFromPkgName(context, pkgName) }.await()
-    }
-
-    /**
      * Returns the package name of the installed, updated or removed application.
      */
     private fun getPackageNameFromIntent(intent: Intent?): String? {
@@ -115,9 +83,8 @@ internal class ExtensionInstallReceiver(private val listener: Listener) :
      * Listener that receives extension installation events.
      */
     interface Listener {
-        fun onExtensionInstalled(extension: Extension.Installed)
-        fun onExtensionUpdated(extension: Extension.Installed)
-        fun onExtensionUntrusted(extension: Extension.Untrusted)
+        /** Called for every app installed or updated on the device, extension or not. */
+        fun onPackageInstalled(pkgName: String)
         fun onPackageUninstalled(pkgName: String)
     }
 

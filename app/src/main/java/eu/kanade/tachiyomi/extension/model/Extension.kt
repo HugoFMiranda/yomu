@@ -70,16 +70,44 @@ sealed class Extension {
         override val lang: String? = null,
         override val isNsfw: Boolean = false,
     ) : Extension()
+
+    /** An installed extension that can't be used, for a reason other than its signature not being trusted. */
+    data class NotLoaded(
+        override val name: String,
+        override val pkgName: String,
+        override val versionName: String,
+        override val versionCode: Long,
+        override val libVersion: Double,
+        val signatureHashes: List<String>,
+        val reason: Reason,
+        override val lang: String? = null,
+        override val isNsfw: Boolean = false,
+    ) : Extension() {
+
+        sealed interface Reason {
+            /** No signature to check against at all. */
+            data object Unsigned : Reason
+
+            /** Built against an extension lib this app version can't run. */
+            data object UnsupportedLibVersion : Reason
+
+            /** Required package metadata is missing. */
+            data object Malformed : Reason
+
+            /** Threw while its classes or sources were being created. */
+            data class Crashed(val message: String, val stackTrace: String) : Reason
+        }
+    }
 }
 
 /**
  * Whether this listing comes from a repo that signs with a key the installed extension is signed
  * with. A listing whose repo publishes no key can't be checked, so it isn't ruled out.
  */
-fun Extension.Available.isSignedLike(installed: Extension.Installed): Boolean {
+private fun Extension.Available.isSignedWithAny(signatureHashes: List<String>): Boolean {
     val key = signingKey ?: return true
-    if (installed.signatureHashes.isEmpty()) return true
-    return installed.signatureHashes.any { it.equals(key, ignoreCase = true) }
+    if (signatureHashes.isEmpty()) return true
+    return signatureHashes.any { it.equals(key, ignoreCase = true) }
 }
 
 /**
@@ -88,6 +116,13 @@ fun Extension.Available.isSignedLike(installed: Extension.Installed): Boolean {
  */
 fun Extension.Installed.findUpdateCandidate(available: List<Extension.Available>): Extension.Available? {
     return available
-        .filter { it.pkgName == pkgName && it.isSignedLike(this) }
+        .filter { it.pkgName == pkgName && it.isSignedWithAny(signatureHashes) }
+        .maxByOrNull { it.versionCode }
+}
+
+/** The newer version that may work where [this] one doesn't. */
+fun Extension.NotLoaded.findUpdate(available: List<Extension.Available>): Extension.Available? {
+    return available
+        .filter { it.pkgName == pkgName && it.versionCode > versionCode && it.isSignedWithAny(signatureHashes) }
         .maxByOrNull { it.versionCode }
 }

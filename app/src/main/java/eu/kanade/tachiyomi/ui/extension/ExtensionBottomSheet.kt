@@ -42,8 +42,10 @@ import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.collapse
+import eu.kanade.tachiyomi.util.view.copyToClipboard
 import eu.kanade.tachiyomi.util.view.doOnApplyWindowInsetsCompat
 import eu.kanade.tachiyomi.util.view.expand
+import eu.kanade.tachiyomi.util.view.isControllerVisible
 import eu.kanade.tachiyomi.util.view.isExpanded
 import eu.kanade.tachiyomi.util.view.popupMenu
 import eu.kanade.tachiyomi.util.view.smoothScrollToTop
@@ -217,6 +219,9 @@ class ExtensionBottomSheet @JvmOverloads constructor(context: Context, attrs: At
             is Extension.Untrusted -> {
                 openTrustDialog(extension)
             }
+            is Extension.NotLoaded -> {
+                openNotLoadedDialog(extension)
+            }
         }
     }
 
@@ -281,6 +286,8 @@ class ExtensionBottomSheet @JvmOverloads constructor(context: Context, attrs: At
                     openDetails(extension)
                 } else if (extension is Extension.Untrusted) {
                     openTrustDialog(extension)
+                } else if (extension is Extension.NotLoaded) {
+                    openNotLoadedDialog(extension)
                 }
             }
             else -> {
@@ -303,7 +310,7 @@ class ExtensionBottomSheet @JvmOverloads constructor(context: Context, attrs: At
     override fun onItemLongClick(position: Int) {
         if (binding.tabs.selectedTabPosition == 0) {
             val extension = (extAdapter?.getItem(position) as? ExtensionItem)?.extension ?: return
-            if (extension is Extension.Installed || extension is Extension.Untrusted) {
+            if (extension !is Extension.Available) {
                 uninstallExtension(extension.name, extension.pkgName)
             }
         }
@@ -348,6 +355,39 @@ class ExtensionBottomSheet @JvmOverloads constructor(context: Context, attrs: At
             }.show()
     }
 
+    private fun openNotLoadedDialog(extension: Extension.NotLoaded) {
+        val activity = controller.activity ?: return
+        val reason = extension.reason
+        val update = presenter.findUpdate(extension)
+        activity.materialAlertDialog()
+            .setTitle(activity.getString(R.string.extension_not_loaded_, extension.name))
+            .setMessage(
+                when (reason) {
+                    Extension.NotLoaded.Reason.Unsigned -> activity.getString(R.string.extension_unsigned_message)
+                    Extension.NotLoaded.Reason.UnsupportedLibVersion ->
+                        activity.getString(R.string.extension_unsupported_message)
+                    Extension.NotLoaded.Reason.Malformed -> activity.getString(R.string.extension_malformed_message)
+                    is Extension.NotLoaded.Reason.Crashed ->
+                        activity.getString(R.string.extension_crashed_message, reason.message)
+                },
+            )
+            .apply {
+                if (update != null) {
+                    setPositiveButton(R.string.update) { _, _ -> presenter.installExtension(update) }
+                } else {
+                    setPositiveButton(R.string.close, null)
+                }
+                if (reason is Extension.NotLoaded.Reason.Crashed) {
+                    setNeutralButton(R.string.copy_value) { _, _ ->
+                        controller.copyToClipboard(reason.stackTrace, extension.name, useToast = true)
+                    }
+                }
+            }
+            .setNegativeButton(R.string.uninstall) { _, _ ->
+                uninstallExtension(extension.pkgName)
+            }.show()
+    }
+
     fun setExtensions(extensions: List<ExtensionItem>, updateController: Boolean = true) {
         this.extensions = extensions
         if (updateController) {
@@ -363,7 +403,8 @@ class ExtensionBottomSheet @JvmOverloads constructor(context: Context, attrs: At
      */
     fun showRepoIssues() {
         val activity = controller.activity ?: return
-        if (!sheetBehavior.isExpanded()) return
+        // The sheet stays expanded behind other screens, where repos may well be getting changed
+        if (!sheetBehavior.isExpanded() || !controller.isControllerVisible) return
         val issues = presenter.takeNewRepoIssues()
         if (issues.isEmpty()) return
 
@@ -398,8 +439,6 @@ class ExtensionBottomSheet @JvmOverloads constructor(context: Context, attrs: At
     }
 
     fun openRepos() {
-        // The repos may be different by the time the user is back
-        shouldCallApi = true
         controller.router.pushController(RepoController().withFadeTransaction())
     }
 

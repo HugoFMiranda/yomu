@@ -12,6 +12,8 @@ import eu.kanade.tachiyomi.source.online.all.Cubari
 import eu.kanade.tachiyomi.source.online.all.MangaDex
 import eu.kanade.tachiyomi.source.online.english.KireiCake
 import eu.kanade.tachiyomi.source.online.english.MangaPlus
+import eu.kanade.tachiyomi.util.system.awaitBlocking
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,9 +30,20 @@ class SourceManager(
     private val extensionManager: ExtensionManager,
 ) {
 
-    private val scope = CoroutineScope(Job() + Dispatchers.IO)
+    // A view of its own, so that threads blocked on the sources can't keep them from being registered
+    private val scope = CoroutineScope(Job() + Dispatchers.IO.limitedParallelism(1))
 
     private val sourcesMapFlow = MutableStateFlow(ConcurrentHashMap<Long, Source>())
+
+    /** Completes once the installed extensions' sources are in [sourcesMapFlow]. */
+    private val initialized = CompletableDeferred<Unit>()
+
+    /** The sources by ID, blocking until the installed extensions were loaded. */
+    private val sourcesMap: Map<Long, Source>
+        get() {
+            initialized.awaitBlocking()
+            return sourcesMapFlow.value
+        }
 
     private val stubSourcesMap = ConcurrentHashMap<Long, StubSource>()
 
@@ -62,6 +75,7 @@ class SourceManager(
 
     init {
         scope.launch {
+            extensionManager.awaitLoaded()
             extensionManager.installedExtensionsFlow
                 .collectLatest { extensions ->
                     val mutableMap = ConcurrentHashMap<Long, Source>(mapOf(LocalSource.ID to LocalSource(context)))
@@ -73,6 +87,7 @@ class SourceManager(
                         }
                     }
                     sourcesMapFlow.value = mutableMap
+                    initialized.complete(Unit)
                 }
         }
 
@@ -88,11 +103,11 @@ class SourceManager(
     }
 
     fun get(sourceKey: Long): Source? {
-        return sourcesMapFlow.value[sourceKey]
+        return sourcesMap[sourceKey]
     }
 
     fun getOrStub(sourceKey: Long): Source {
-        return sourcesMapFlow.value[sourceKey] ?: stubSourcesMap.getOrPut(sourceKey) {
+        return sourcesMap[sourceKey] ?: stubSourcesMap.getOrPut(sourceKey) {
             runBlocking { StubSource(sourceKey) }
         }
     }
@@ -102,12 +117,14 @@ class SourceManager(
     }
 
     fun getDelegatedSource(urlName: String): DelegatedHttpSource? {
+        // Their delegates are only set once the sources are
+        initialized.awaitBlocking()
         return delegatedSources.values.find { it.urlName == urlName }?.delegatedHttpSource
     }
 
-    fun getOnlineSources() = sourcesMapFlow.value.values.filterIsInstance<HttpSource>()
+    fun getOnlineSources() = sourcesMap.values.filterIsInstance<HttpSource>()
 
-    fun getCatalogueSources() = sourcesMapFlow.value.values.filterIsInstance<CatalogueSource>()
+    fun getCatalogueSources() = sourcesMap.values.filterIsInstance<CatalogueSource>()
 
     @Suppress("OverridingDeprecatedMember")
     inner class StubSource(override val id: Long) : Source {

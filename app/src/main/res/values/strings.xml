@@ -344,6 +344,13 @@
     <string name="extension_signature_changed">Extension signing certificate changed</string>
     <string name="extension_signature_changed_message">This extension is signed with a different certificate than the one you previously trusted for it. This can happen after a legitimate re-signing, but it\'s also what a compromised or malicious repo swapping this extension would look like.\n\nOnly trust this if you\'re sure of its source.</string>
     <string name="obsolete_extension_message">This extension is no longer available.</string>
+    <string name="extension_details">Details</string>
+    <string name="extension_not_loaded">Not loaded</string>
+    <string name="extension_not_loaded_">Couldn\'t load %1$s</string>
+    <string name="extension_unsigned_message">This extension isn\'t signed, so there\'s no way to tell who made it.</string>
+    <string name="extension_unsupported_message">This extension was built for a version of the extension library this app version can\'t load. Updating the app or the extension may help.</string>
+    <string name="extension_malformed_message">This extension is missing information the app needs to load it.</string>
+    <string name="extension_crashed_message">This extension failed while it was starting. Updating it may help.\n\n%1$s</string>
     <string name="extension_api_error">Failed to fetch available extensions</string>
     <string name="version_">Version: %1$s</string>
     <string name="language_">Language: %1$s</string>
@@ -371,11 +378,13 @@
         <item quantity="other">%d extension updates available</item>
     </plurals>
     <string name="ext_revoke_trust">Revoke trusted unknown extensions</string>
+    <string name="ext_trust_revoked">Trust revoked. Extensions from repos you added stay trusted.</string>
     <string name="open_source_repo">Open source repo</string>
 
     <!-- Extension Repos -->
     <string name="action_add_repo">Add repo</string>
     <string name="action_add_repo_message">Add additional repos to Yomu. This should be a URL that ends with \"index.pb\" or \"index.min.json\"</string>
+    <string name="extension_repo_trust_notice">Extensions from a repo you add are trusted automatically, and can read any stored login credentials. Only add repos you trust.</string>
     <string name="extension_repos">Extension repos</string>
     <string name="install_from_storage">Install from storage</string>
     <plurals name="num_repos">

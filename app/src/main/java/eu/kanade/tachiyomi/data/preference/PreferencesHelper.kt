@@ -314,6 +314,12 @@ class PreferencesHelper(val context: Context) {
 
     fun extensionRepos() = flowPrefs.getStringSet("extension_repos", emptySet())
 
+    /** Signing keys of the repos in [extensionRepos], managed by TrustExtension. */
+    fun extensionRepoKeys() = flowPrefs.getStringSet("extension_repo_keys", emptySet())
+
+    /** Signatures extensions were last loaded with, managed by TrustExtension. */
+    fun knownExtensionSignatures() = flowPrefs.getStringSet("known_extension_signatures", emptySet())
+
     fun installedExtensionsOrder() =
         flowPrefs.getInt(Keys.installedExtensionsOrder, InstalledExtensionsOrder.Name.value)
 

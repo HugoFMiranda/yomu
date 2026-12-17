@@ -194,7 +194,6 @@ class SettingsBrowseController : SettingsController() {
             switchPreference {
                 key = PreferenceKeys.showNsfwSource
                 titleRes = R.string.show_in_sources_and_extensions
-                summaryRes = R.string.requires_app_restart
                 defaultValue = true
             }
             infoPreference(R.string.does_not_prevent_unofficial_nsfw)

@@ -14,7 +14,7 @@ class ExtensionDetailsPresenter(
     private val extensionManager: ExtensionManager = Injekt.get(),
 ) : BaseCoroutinePresenter<ExtensionDetailsController>() {
 
-    val extension = extensionManager.installedExtensionsFlow.value.find { it.pkgName == pkgName }
+    val extension = extensionManager.getInstalledExtensions().find { it.pkgName == pkgName }
 
     override fun onCreate() {
         super.onCreate()
@@ -25,8 +25,10 @@ class ExtensionDetailsPresenter(
         extensionManager.installedExtensionsFlow
             .drop(1)
             .onEach { extensions ->
-                extensions.filter { it.pkgName == pkgName }
-                presenterScope.launchUI { view?.onExtensionUninstalled() }
+                // An update replaces the sources shown here, so it closes this too
+                if (extensions.none { it.pkgName == pkgName && it.versionCode == extension?.versionCode }) {
+                    presenterScope.launchUI { view?.onExtensionUninstalled() }
+                }
             }
             .launchIn(presenterScope)
     }

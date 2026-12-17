@@ -289,8 +289,7 @@ internal class ExtensionInstaller(private val context: Context) {
             }
             PRIVATE -> installPrivately(downloadId, pkgName, uri)
             else -> {
-                val extensionManager = Injekt.get<ExtensionManager>()
-                if (extensionManager.installedExtensionsFlow.value.find { it.pkgName == pkgName }?.isShared == false) {
+                if (pkgName != null && ExtensionLoader.isExtensionPrivate(context, pkgName)) {
                     installPrivately(downloadId, pkgName, uri)
                     return
                 }

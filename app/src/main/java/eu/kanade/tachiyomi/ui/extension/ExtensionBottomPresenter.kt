@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.InstalledExtensionsOrder
+import eu.kanade.tachiyomi.extension.model.findUpdate
 import eu.kanade.tachiyomi.extension.model.findUpdateCandidate
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.ui.migration.BaseMigrationPresenter
@@ -18,8 +19,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-typealias ExtensionTuple =
-    Triple<List<Extension.Installed>, List<Extension.Untrusted>, List<Extension.Available>>
 typealias ExtensionIntallInfo = Pair<InstallStep, PackageInstaller.SessionInfo?>
 
 /**
@@ -38,13 +37,7 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
         presenterScope.launch {
             val extensionJob = async {
                 extensionManager.findAvailableExtensions()
-                extensions = toItems(
-                    Triple(
-                        extensionManager.installedExtensionsFlow.value,
-                        extensionManager.untrustedExtensionsFlow.value,
-                        extensionManager.availableExtensionsFlow.value,
-                    ),
-                )
+                extensions = toItems()
                 withContext(Dispatchers.Main) { view?.setExtensions(extensions, false) }
             }
             val migrationJob = async { firstTimeMigration() }
@@ -58,13 +51,7 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
                             firstLoad = true
                             currentDownloads.clear()
                         }
-                        extensions = toItems(
-                            Triple(
-                                extensionManager.installedExtensionsFlow.value,
-                                extensionManager.untrustedExtensionsFlow.value,
-                                extensionManager.availableExtensionsFlow.value,
-                            ),
-                        )
+                        extensions = toItems()
                         withUIContext { view?.setExtensions(extensions) }
                         return@collect
                     }
@@ -89,29 +76,27 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
 
     fun refreshExtensions() {
         presenterScope.launch {
-            extensions = toItems(
-                Triple(
-                    extensionManager.installedExtensionsFlow.value,
-                    extensionManager.untrustedExtensionsFlow.value,
-                    extensionManager.availableExtensionsFlow.value,
-                ),
-            )
+            extensionManager.awaitLoaded()
+            extensions = toItems()
             withContext(Dispatchers.Main) { view?.setExtensions(extensions, false) }
         }
     }
 
     @Synchronized
-    private fun toItems(tuple: ExtensionTuple): List<ExtensionItem> {
+    private fun toItems(): List<ExtensionItem> {
         val context = view?.context ?: return emptyList()
         val activeLangs = preferences.enabledLanguages().get()
         val showNsfwSources = preferences.showNsfwSources().get()
 
-        val (installed, untrusted, available) = tuple
+        val installed = extensionManager.installedExtensionsFlow.value
+        val untrusted = extensionManager.untrustedExtensionsFlow.value
+        val notLoaded = extensionManager.notLoadedExtensionsFlow.value
+        val available = extensionManager.availableExtensionsFlow.value
 
         val items = mutableListOf<ExtensionItem>()
 
         if (firstLoad) {
-            val listOfExtensions = installed + untrusted + available
+            val listOfExtensions = installed + untrusted + notLoaded + available
             listOfExtensions.forEach {
                 val installInfo = extensionManager.getInstallInfo(it.pkgName) ?: return@forEach
                 currentDownloads[it.pkgName] = installInfo
@@ -137,12 +122,13 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
                     { it.name },
                 ),
             )
-        val untrustedSorted = untrusted.sortedBy { it.name }
+        val unusableSorted = (notLoaded + untrusted).sortedBy { it.name }
+        val unusablePkgNames = unusableSorted.map { it.pkgName }.toSet()
         val availableSorted = available
             // Filter out already installed extensions and disabled languages
             .filter { avail ->
                 installed.none { it.pkgName == avail.pkgName } &&
-                    untrusted.none { it.pkgName == avail.pkgName } &&
+                    avail.pkgName !in unusablePkgNames &&
                     (avail.lang in activeLangs) &&
                     (showNsfwSources || !avail.isNsfw)
             }
@@ -162,13 +148,13 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
                 ExtensionItem(extension, header, currentDownloads[extension.pkgName])
             }
         }
-        if (installedSorted.isNotEmpty() || untrustedSorted.isNotEmpty()) {
-            val header = ExtensionGroupItem(context.getString(R.string.installed), installedSorted.size + untrustedSorted.size, installedSorting = preferences.installedExtensionsOrder().get())
+        if (installedSorted.isNotEmpty() || unusableSorted.isNotEmpty()) {
+            val header = ExtensionGroupItem(context.getString(R.string.installed), installedSorted.size + unusableSorted.size, installedSorting = preferences.installedExtensionsOrder().get())
             items += installedSorted.map { extension ->
                 ExtensionItem(extension, header, currentDownloads[extension.pkgName])
             }
-            items += untrustedSorted.map { extension ->
-                ExtensionItem(extension, header)
+            items += unusableSorted.map { extension ->
+                ExtensionItem(extension, header, currentDownloads[extension.pkgName])
             }
         }
         if (availableSorted.isNotEmpty()) {
@@ -246,6 +232,11 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
         val availableExt =
             extension.findUpdateCandidate(extensionManager.availableExtensionsFlow.value) ?: return
         installExtension(availableExt)
+    }
+
+    /** The version that may work where [extension] doesn't, if a repo has one. */
+    fun findUpdate(extension: Extension.NotLoaded): Extension.Available? {
+        return extension.findUpdate(extensionManager.availableExtensionsFlow.value)
     }
 
     fun updateExtensions(extensions: List<Extension.Installed>) {
