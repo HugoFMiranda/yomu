@@ -31,7 +31,8 @@
     <color name="primaryTachiyomi">#54759E</color>
     <color name="onPrimaryTachiyomi">@color/md_white_1000</color>
     <color name="primaryInverseTachiyomi">#78bcff</color>
-    <color name="splashBackground">@color/primaryTachiyomi</color>
+    <color name="yomuBrand">#141230</color>
+    <color name="splashBackground">@color/yomuBrand</color>
     <color name="secondaryTachiyomi">@color/md_blue_A400</color>
     <color name="rippleColorTachiyomi">#1F2979FF</color>
     <color name="secondaryVariantTachiyomi">#0d2f68</color>
@@ -59,7 +60,6 @@
 
     <color name="background">@color/md_grey_50</color>
     <color name="dialog">@color/md_white_1000</color>
-    <color name="splashIcon">@color/md_black_1000</color>
     <color name="colorOnSurface">@color/md_black_1000</color>
     <color name="colorOnBackground">@color/md_black_1000_87</color>
     <color name="downloadBadgeDayNight">@color/download_badge</color>

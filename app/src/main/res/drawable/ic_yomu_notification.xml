@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Notification small icon: white lotus silhouette (alpha-only per
-     Android guidelines); master artwork in artwork/yomu-icon.svg -->
+<!-- Notification small icon: the one-colour mark scaled up to fill 24dp -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:tint="#FFFFFF"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FF000000" android:pathData="M54,20 C66,33 68,50 54,64 C40,50 42,33 54,20 Z" />
-    <path android:fillColor="#FF000000" android:pathData="M51,62 C40,60 31.5,50 30,37 C43,43.5 50.5,53 51,62 Z" />
-    <path android:fillColor="#FF000000" android:pathData="M57,62 C68,60 76.5,50 78,37 C65,43.5 57.5,53 57,62 Z" />
-    <path android:fillColor="#FF000000" android:pathData="M50,65 C37,66.5 23.5,60 17.5,46.5 C32,47.5 46,56 50,65 Z" />
-    <path android:fillColor="#FF000000" android:pathData="M58,65 C71,66.5 84.5,60 90.5,46.5 C76,47.5 62,56 58,65 Z" />
-    <path android:fillColor="#FF000000" android:pathData="M32,75 C39.5,72 46.5,72 54,75 C61.5,78 68.5,78 76,75 L76,80 C68.5,83 61.5,83 54,80 C46.5,77 39.5,77 32,80 Z" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.7"
+        android:scaleY="1.7">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M26.2,31.1 C45.5,31.1 53,42 53,48.9 V77 H47.6 V65.4 C47.6,59.3 40.7,49.8 26.2,49.8 Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M81.8,31.1 C62.5,31.1 55,42 55,48.9 V77 H60.4 V65.4 C60.4,59.3 67.3,49.8 81.8,49.8 Z" />
+    </group>
 </vector>

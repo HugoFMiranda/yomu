@@ -36,7 +36,6 @@
     <color name="rippleColorTachiyomi">#1F3399FF</color>
     <color name="secondaryTachiyomi">#3399FF</color>
     <color name="secondaryVariantTachiyomi">#cce5ff</color>
-    <color name="splashBackground">#212121</color>
     <color name="actionModeShadow">@color/md_white_1000_38</color>
 
     <color name="textColorPrimaryInverse">@color/md_black_1000_87</color>
@@ -44,7 +43,6 @@
     <color name="divider">@color/md_white_1000_12</color>
     <color name="download">@color/material_green_700</color>
     <color name="holo_red">#cc4444</color>
-    <color name="splashIcon">@color/md_white_1000</color>
     <color name="downloadBadgeDayNight">@color/download_badge_light</color>
     <color name="downloadBadgeDayNightInverse">@color/pale_green</color>
     <color name="colorOnDownloadBadgeDayNight">@color/md_white_1000</color>

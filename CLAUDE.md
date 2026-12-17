@@ -18,8 +18,9 @@ via `HugoFMiranda/yomu`). See `REBRAND_PLAN.md` for the original spec.
 Firebase is fully removed. Tracker OAuth intent-filters intentionally keep
 the upstream `tachiyomi`/`tachiyomij2k` schemes — they must match the
 redirect URIs registered with the upstream OAuth client IDs the app still
-uses. Launcher icon is a placeholder vector pending real artwork; the legacy
-PNG mipmaps are now unreachable (see minSdk below) but still ship.
+uses. All icons derive from `artwork/yomu-icon.svg`; debug builds override only
+the launcher background colour. The legacy PNG mipmaps are unreachable (see
+minSdk below) but still ship.
 
 **minSdk is 26 and must not go below 24.** Under API 24 D8 desugars default
 interface methods: the body is moved out and the interface method becomes
