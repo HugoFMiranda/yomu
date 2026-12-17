@@ -16,6 +16,7 @@ import eu.davidea.viewholders.FlexibleViewHolder
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.databinding.CategoriesItemBinding
 import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.extension.api.toRepoBaseUrl
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import uy.kohesive.injekt.injectLazy
 
@@ -81,7 +82,7 @@ class RepoHolder(view: View, val adapter: RepoAdapter) : FlexibleViewHolder(view
         val iconUrl = if (createRepo) {
             null
         } else {
-            extensionManager.getRepoIconUrl(repo.removeSuffix(RepoPresenter.INDEX_SUFFIX))
+            extensionManager.getRepoIconUrl(repo.toRepoBaseUrl())
         }
         binding.image.isVisible = iconUrl != null
         if (iconUrl != null) {

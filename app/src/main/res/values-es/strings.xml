@@ -1132,7 +1132,7 @@
     <string name="ext_revoke_trust">Revocar extensiones desconocidas de confianza</string>
     <string name="open_source_repo">Repositorio de código abierto</string>
     <string name="action_add_repo">Añadir repositorio</string>
-    <string name="action_add_repo_message">Añade repositorios adicionales a Yomu. Debe ser una URL que termine en \"index.min.json\"</string>
+    <string name="action_add_repo_message">Añade repositorios adicionales a Yomu. Debe ser una URL que termine en \"index.pb\" o \"index.min.json\"</string>
     <string name="extension_repos">Repositorios de extensiones</string>
     <plurals name="num_repos">
         <item quantity="one">%d repo</item>

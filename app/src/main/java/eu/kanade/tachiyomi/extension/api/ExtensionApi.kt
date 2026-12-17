@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.parseAs
 import eu.kanade.tachiyomi.util.system.withIOContext
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.okio.decodeFromBufferedSource
@@ -36,13 +37,21 @@ internal class ExtensionApi {
     /** Icon each v2 store advertises, by repo base url, as of the last fetch. */
     private val repoIconUrls = ConcurrentHashMap<String, String>()
 
+    /** Repos whose url the user should change, by the url they're saved under, as of the last fetch. */
+    @Volatile
+    var repoIssues: Map<String, ExtensionRepoIssue> = emptyMap()
+        private set
+
     suspend fun findExtensions(): List<Extension.Available> {
         return withIOContext {
             val repos = preferences.extensionRepos().get()
             if (repos.isEmpty()) {
+                repoIssues = emptyMap()
                 return@withIOContext emptyList()
             }
-            val extensions = repos.flatMap { getExtensions(it) }
+            val results = repos.distinctBy { it.toRepoBaseUrl().lowercase() }.associateWith { getExtensions(it) }
+            repoIssues = results.mapNotNull { (repoUrl, result) -> result.issue?.let { repoUrl to it } }.toMap()
+            val extensions = results.values.flatMap { it.extensions }
 
             if (extensions.isEmpty()) {
                 throw Exception()
@@ -52,28 +61,75 @@ internal class ExtensionApi {
         }
     }
 
-    private suspend fun getExtensions(repoBaseUrl: String): List<Extension.Available> {
+    private suspend fun getExtensions(repoUrl: String): RepoResult {
+        val repoBaseUrl = repoUrl.toRepoBaseUrl()
         return try {
-            val descriptor = getRepoDescriptor(repoBaseUrl)
-            val repoSigningKey = descriptor?.meta?.signingKeyFingerprint?.takeIf { it.isNotBlank() }
-            val indexV2Url = descriptor?.indexV2
-            val extensions = if (indexV2Url != null) {
-                getStoreExtensions(indexV2Url, repoBaseUrl, repoSigningKey)
+            val result = if (repoUrl.endsWith(STORE_INDEX_SUFFIX)) {
+                RepoResult(getStoreExtensions(repoUrl, repoBaseUrl, repoSigningKey = null))
             } else {
-                getLegacyExtensions(repoBaseUrl, repoSigningKey)
+                getExtensionsFromBaseUrl(repoBaseUrl)
             }
-            extensions.filterSupportedLibVersion()
+            result.copy(extensions = result.extensions.filterSupportedLibVersion())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            Timber.e(e, "Failed to get extensions from $repoBaseUrl")
-            emptyList()
+            Timber.e(e, "Failed to get extensions from $repoUrl")
+            RepoResult(emptyList(), ExtensionRepoIssue.UNAVAILABLE.takeIf { e.isUnusableIndex() })
+        }
+    }
+
+    /**
+     * Finds the index of a repo added through its legacy url. Such a repo may since have moved to
+     * the v2 index, and may even have dropped the `repo.json` that announced the move.
+     */
+    private suspend fun getExtensionsFromBaseUrl(repoBaseUrl: String): RepoResult {
+        val descriptor = getRepoDescriptor(repoBaseUrl) ?: return getUndescribedExtensions(repoBaseUrl)
+        val repoSigningKey = descriptor.meta?.signingKeyFingerprint?.takeIf { it.isNotBlank() }
+        val storeUrl = descriptor.indexV2
+            ?: return RepoResult(getLegacyExtensions(repoBaseUrl, repoSigningKey))
+
+        val extensions = getStoreExtensions(storeUrl, repoBaseUrl, repoSigningKey = null)
+        // Saved by its v2 index the descriptor is no longer read, so that index needs the key itself
+        val keepsSigningKey = repoSigningKey == null || extensions.all { it.signingKey != null }
+        return RepoResult(
+            extensions = extensions.map { it.copy(signingKey = it.signingKey ?: repoSigningKey) },
+            issue = outdatedIssue(extensions)
+                .takeIf { storeUrl == repoBaseUrl.toStoreIndexUrl() && keepsSigningKey },
+        )
+    }
+
+    /** The v2 index is only worth switching to if it has something in it. */
+    private fun outdatedIssue(storeExtensions: List<Extension.Available>): ExtensionRepoIssue? {
+        return ExtensionRepoIssue.OUTDATED.takeIf { storeExtensions.isNotEmpty() }
+    }
+
+    /**
+     * Reads a repo without a descriptor from its v2 index at the conventional location, or else its
+     * legacy one. The v2 index comes first since it's the only one with the repo's signing key.
+     */
+    private suspend fun getUndescribedExtensions(repoBaseUrl: String): RepoResult {
+        val storeError = try {
+            val extensions = getStoreExtensions(repoBaseUrl.toStoreIndexUrl(), repoBaseUrl, repoSigningKey = null)
+            return RepoResult(extensions, outdatedIssue(extensions))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Timber.w(e, "No usable v2 index for $repoBaseUrl, trying the legacy one")
+            e
+        }
+        return try {
+            RepoResult(getLegacyExtensions(repoBaseUrl, repoSigningKey = null))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // The repo is only unavailable if neither failure was a temporary one
+            throw if (e.isUnusableIndex()) storeError else e
         }
     }
 
     /**
      * Reads the store descriptor at `<repo>/repo.json`, which points at the v2 index and carries
-     * the repo's signing key. Returns null for repos that only publish the legacy `index.min.json`.
+     * the repo's signing key. Returns null for repos that don't publish one.
      */
     private suspend fun getRepoDescriptor(repoBaseUrl: String): NetworkLegacyExtensionRepo? {
         return try {
@@ -98,7 +154,7 @@ internal class ExtensionApi {
         val store = fetchStore(indexUrl)
         val extensionList = store.extensionList
             ?: store.extensionListUrl?.let { fetchExtensionList(it) }
-            ?: throw Exception("Store index $indexUrl has no extension list")
+            ?: throw SerializationException("Store index $indexUrl has no extension list")
         val signingKey = store.signingKey.takeIf { it.isNotBlank() } ?: repoSigningKey
         val iconUrl = store.iconUrl?.takeIf { it.isNotBlank() }
         if (iconUrl != null) repoIconUrls[repoBaseUrl] = iconUrl else repoIconUrls.remove(repoBaseUrl)
@@ -111,7 +167,7 @@ internal class ExtensionApi {
         repoSigningKey: String?,
     ): List<Extension.Available> {
         val response = networkService.client
-            .newCall(GET("$repoBaseUrl/index.min.json"))
+            .newCall(GET("$repoBaseUrl$LEGACY_INDEX_SUFFIX"))
             .awaitSuccess()
 
         return with(json) {
@@ -194,6 +250,11 @@ internal class ExtensionApi {
 
         return if (isGzip) gzip().buffer() else this
     }
+
+    private data class RepoResult(
+        val extensions: List<Extension.Available>,
+        val issue: ExtensionRepoIssue? = null,
+    )
 
     companion object {
         private const val JSON_OBJECT_PREFIX: Byte = 0x7B

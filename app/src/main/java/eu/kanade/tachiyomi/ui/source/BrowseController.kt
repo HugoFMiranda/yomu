@@ -45,7 +45,6 @@ import eu.kanade.tachiyomi.ui.main.RootSearchInterface
 import eu.kanade.tachiyomi.ui.setting.SettingsBrowseController
 import eu.kanade.tachiyomi.ui.setting.SettingsSourcesController
 import eu.kanade.tachiyomi.ui.source.browse.BrowseSourceController
-import eu.kanade.tachiyomi.ui.source.browse.repos.RepoController
 import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchController
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getBottomGestureInsets
@@ -253,6 +252,7 @@ class BrowseController :
                         updateTitleAndMenu()
                         if (state == BottomSheetBehavior.STATE_EXPANDED) {
                             extBottomSheet.fetchOnlineExtensionsIfNeeded()
+                            extBottomSheet.showRepoIssues()
                         } else {
                             extBottomSheet.shouldCallApi = true
                         }
@@ -364,7 +364,7 @@ class BrowseController :
                     router.pushController(SettingsBrowseController().withFadeTransaction())
                 }
                 R.id.action_ext_repos -> {
-                    router.pushController(RepoController().withFadeTransaction())
+                    binding.bottomSheet.root.openRepos()
                 }
                 R.id.action_install_from_storage -> {
                     try {
@@ -572,6 +572,9 @@ class BrowseController :
             binding.bottomSheet.root.canExpand = true
             setBottomPadding()
             updateTitleAndMenu()
+            if (showingExtensions) {
+                binding.bottomSheet.root.fetchOnlineExtensionsIfNeeded()
+            }
         }
     }
 

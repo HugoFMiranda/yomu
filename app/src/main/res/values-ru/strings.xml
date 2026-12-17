@@ -1160,7 +1160,7 @@
     <string name="url_not_set_click_again">Не задан URL-адрес репозитория. Измените его</string>
     <string name="extension_api_error">Не удалось получить доступные расширения</string>
     <string name="action_add_repo">Добавить репозиторий</string>
-    <string name="action_add_repo_message">Добавьте дополнительные репозитории в Yomu. Это должен быть URL-адрес, заканчивающийся на «index.min.json»</string>
+    <string name="action_add_repo_message">Добавьте дополнительные репозитории в Yomu. Это должен быть URL-адрес, заканчивающийся на «index.pb» или «index.min.json»</string>
     <string name="extension_repos">Репозитории расширений</string>
     <plurals name="num_repos">
         <item quantity="one">%d репозиторий</item>

@@ -275,6 +275,10 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
         }
     }
 
+    fun takeNewRepoIssues() = extensionManager.takeNewRepoIssues()
+
+    fun moveReposToStoreIndex(repoUrls: Set<String>) = extensionManager.moveReposToStoreIndex(repoUrls)
+
     fun trustExtension(pkgName: String, versionCode: Long, signatureHash: String) {
         extensionManager.trust(pkgName, versionCode, signatureHash)
     }

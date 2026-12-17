@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.ui.source.browse.repos
 
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.extension.api.LEGACY_INDEX_SUFFIX
+import eu.kanade.tachiyomi.extension.api.toRepoBaseUrl
+import eu.kanade.tachiyomi.extension.api.toRepoIndexUrl
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,11 +24,13 @@ class RepoPresenter(
     private var scope = CoroutineScope(Job() + Dispatchers.Default)
 
     /**
-     * List containing repos.
+     * List containing the index urls of the repos.
      */
     private var repos: Set<String>
-        get() = preferences.extensionRepos().get().map { "$it$INDEX_SUFFIX" }.sorted().toSet()
-        set(value) = preferences.extensionRepos().set(value.map { it.removeSuffix(INDEX_SUFFIX) }.toSet())
+        get() = preferences.extensionRepos().get()
+            .map { it.toRepoIndexUrl() }
+            .sorted().toSet()
+        set(value) = preferences.extensionRepos().set(value.map { it.removeSuffix(LEGACY_INDEX_SUFFIX) }.toSet())
 
     /**
      * Called when the presenter is created.
@@ -106,16 +111,16 @@ class RepoPresenter(
     }
 
     /**
-     * Returns true if a repo with the given name already exists.
+     * Returns true if a repo with the given name already exists, under either of its index urls.
      */
     private fun repoExists(name: String): Boolean {
-        return repos.any { it.equals(name, true) }
+        val baseUrl = name.toRepoBaseUrl()
+        return repos.any { it.toRepoBaseUrl().equals(baseUrl, true) }
     }
 
     companion object {
-        private val repoRegex = """^https://.*/index\.min\.json$""".toRegex()
+        private val repoRegex = """^https://.*/index\.(?:min\.json|pb)$""".toRegex()
         private val githubRepoRegex = """https://(?:raw.githubusercontent.com|github.com)/(.+?)/(.+?)/.+""".toRegex()
         const val CREATE_REPO_ITEM = "create_repo"
-        const val INDEX_SUFFIX = "/index.min.json"
     }
 }

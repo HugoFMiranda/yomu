@@ -8,6 +8,8 @@ import android.os.Parcelable
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.extension.api.ExtensionApi
+import eu.kanade.tachiyomi.extension.api.ExtensionRepoIssue
+import eu.kanade.tachiyomi.extension.api.toStoreIndexUrl
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.LoadResult
@@ -194,6 +196,24 @@ class ExtensionManager(
      * The icon a repo's v2 index advertises, known once extensions have been fetched from it.
      */
     fun getRepoIconUrl(repoBaseUrl: String): String? = api.getRepoIconUrl(repoBaseUrl)
+
+    private var reportedRepoIssues = emptyMap<String, ExtensionRepoIssue>()
+
+    /**
+     * The repos the user should be told to change the url of, by their saved url. Each is only
+     * returned once until the app is restarted.
+     */
+    fun takeNewRepoIssues(): Map<String, ExtensionRepoIssue> {
+        val newIssues = api.repoIssues.filter { (repoUrl, issue) -> reportedRepoIssues[repoUrl] != issue }
+        reportedRepoIssues = reportedRepoIssues + newIssues
+        return newIssues
+    }
+
+    /** Saves the given repos by their v2 index instead, skipping any the user has since removed. */
+    fun moveReposToStoreIndex(repoUrls: Set<String>) {
+        val preference = preferences.extensionRepos()
+        preference.set(preference.get().map { if (it in repoUrls) it.toStoreIndexUrl() else it }.toSet())
+    }
 
     /**
      * Sets the update field of the installed extensions with the given [availableExtensions].

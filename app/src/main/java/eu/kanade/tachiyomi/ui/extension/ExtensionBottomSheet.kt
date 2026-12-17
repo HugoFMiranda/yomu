@@ -18,6 +18,9 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.ExtensionsBottomSheetBinding
 import eu.kanade.tachiyomi.databinding.RecyclerWithScrollerBinding
+import eu.kanade.tachiyomi.extension.api.ExtensionRepoIssue
+import eu.kanade.tachiyomi.extension.api.toRepoIndexUrl
+import eu.kanade.tachiyomi.extension.api.toStoreIndexUrl
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.InstalledExtensionsOrder
@@ -32,9 +35,11 @@ import eu.kanade.tachiyomi.ui.migration.SourceAdapter
 import eu.kanade.tachiyomi.ui.migration.SourceItem
 import eu.kanade.tachiyomi.ui.migration.manga.design.PreMigrationController
 import eu.kanade.tachiyomi.ui.source.BrowseController
+import eu.kanade.tachiyomi.ui.source.browse.repos.RepoController
 import eu.kanade.tachiyomi.util.system.isPackageInstalled
 import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
+import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.collapse
 import eu.kanade.tachiyomi.util.view.doOnApplyWindowInsetsCompat
@@ -349,6 +354,53 @@ class ExtensionBottomSheet @JvmOverloads constructor(context: Context, attrs: At
             controller.presenter.updateSources()
         }
         drawExtensions()
+        showRepoIssues()
+    }
+
+    /**
+     * Tells the user which of their repos need a new url, once they have the extensions open, and
+     * offers to change it for the ones whose new url is known to work.
+     */
+    fun showRepoIssues() {
+        val activity = controller.activity ?: return
+        if (!sheetBehavior.isExpanded()) return
+        val issues = presenter.takeNewRepoIssues()
+        if (issues.isEmpty()) return
+
+        val message = issues.entries.joinToString("\n\n") { (repoUrl, issue) ->
+            when (issue) {
+                ExtensionRepoIssue.OUTDATED -> activity.getString(
+                    R.string.repo_outdated_message,
+                    repoUrl.toRepoIndexUrl(),
+                    repoUrl.toStoreIndexUrl(),
+                )
+                ExtensionRepoIssue.UNAVAILABLE -> activity.getString(
+                    R.string.repo_unavailable_message,
+                    repoUrl.toRepoIndexUrl(),
+                )
+            }
+        }
+        val outdatedRepos = issues.filterValues { it == ExtensionRepoIssue.OUTDATED }.keys
+        val dialog = activity.materialAlertDialog()
+            .setTitle(R.string.repo_issues_title)
+            .setMessage(message)
+            .setNegativeButton(R.string.close, null)
+        if (outdatedRepos.isEmpty()) {
+            dialog.setPositiveButton(R.string.extension_repos) { _, _ -> openRepos() }
+        } else {
+            dialog.setPositiveButton(R.string.update) { _, _ ->
+                presenter.moveReposToStoreIndex(outdatedRepos)
+                activity.toast(R.string.repo_url_updated)
+            }
+            dialog.setNeutralButton(R.string.extension_repos) { _, _ -> openRepos() }
+        }
+        dialog.show()
+    }
+
+    fun openRepos() {
+        // The repos may be different by the time the user is back
+        shouldCallApi = true
+        controller.router.pushController(RepoController().withFadeTransaction())
     }
 
     override fun setMigrationSources(sources: List<SourceItem>) {

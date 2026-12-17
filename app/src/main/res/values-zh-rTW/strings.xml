@@ -1047,7 +1047,7 @@
     <string name="extension_api_error">無法獲取可用的擴充功能</string>
     <string name="ext_revoke_trust">撤銷信任未知擴充功能</string>
     <string name="extension_repos">擴充功能儲存庫</string>
-    <string name="action_add_repo_message">新增額外的 Yomu 儲存庫。這應該是一個以 「index.min.json」 結尾的網址</string>
+    <string name="action_add_repo_message">新增額外的 Yomu 儲存庫。這應該是一個以 「index.pb」 或 「index.min.json」 結尾的網址</string>
     <string name="error_repo_exists">此儲存庫已存在！</string>
     <string name="delete_repo_confirmation">您確定要刪除儲存庫 「%s」 嗎？</string>
     <plurals name="num_repos">

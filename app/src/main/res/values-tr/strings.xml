@@ -1082,7 +1082,7 @@
     <string name="delete_repo_confirmation">\"%s\" deposunu silmek istiyor musunuz?</string>
     <string name="url_not_set_click_again">Depo URL\'si ayarlanmadı, lütfen URL\'yi düzenleyin</string>
     <string name="open_source_repo">Açık kaynaklı depo</string>
-    <string name="action_add_repo_message">Yomu\'ye ek depolar ekleyin. Bu, \"index.min.json\" ile biten bir URL olmalıdır</string>
+    <string name="action_add_repo_message">Yomu\'ye ek depolar ekleyin. Bu, \"index.pb\" veya \"index.min.json\" ile biten bir URL olmalıdır</string>
     <string name="extension_repos">Uzantı depoları</string>
     <string name="error_repo_exists">Bu depo zaten var!</string>
     <string name="snack_repo_deleted">Depo silindi</string>
