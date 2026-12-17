@@ -336,8 +336,9 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         }
         onBackPressedDispatcher.addCallback(backPressedCallback!!)
         // Do not let the launcher create a new activity http://stackoverflow.com/questions/16283079
-        if (!isTaskRoot && this !is SearchActivity) {
+        if (!isTaskRoot && this !is SearchActivity && !intent.getBooleanExtra(IS_FORWARDED_LINK, false)) {
             finish()
+            if (intent.isAddRepoLink()) forwardLink()
             return
         }
         gestureDetector = GestureDetectorCompat(this, GestureListener())
@@ -986,6 +987,26 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         }
     }
 
+    /**
+     * Hands the link this was opened with to the app's own task, since the app is either already
+     * running or was started inside the task of the app that has the link.
+     */
+    private fun forwardLink() {
+        startActivity(
+            Intent(Intent.ACTION_VIEW, intent.data, this, MainActivity::class.java)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                )
+                // So it's never forwarded twice, as it would be from a task that another screen started
+                .putExtra(IS_FORWARDED_LINK, true),
+        )
+    }
+
+    private fun Intent.isAddRepoLink() =
+        action == Intent.ACTION_VIEW && scheme in ADD_REPO_SCHEMES && data?.host == "add-repo"
+
     protected open fun handleIntentAction(intent: Intent): Boolean {
         val notificationId = intent.getIntExtra("notificationId", -1)
         if (notificationId > -1) {
@@ -1056,7 +1077,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             }
             Intent.ACTION_VIEW -> {
                 // Deep link to add extension repo
-                if (intent.scheme in ADD_REPO_SCHEMES && intent.data?.host == "add-repo") {
+                if (intent.isAddRepoLink()) {
                     intent.data?.getQueryParameter("url")?.let { repoUrl ->
                         router.popToRoot()
                         router.pushController(RepoController(repoUrl).withFadeTransaction())
@@ -1551,6 +1572,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
         /** Schemes the manifest registers for add-repo links. */
         private val ADD_REPO_SCHEMES = setOf("yomu", "tachiyomi")
+        private const val IS_FORWARDED_LINK = "is_forwarded_link"
 
         const val MAIN_ACTIVITY = "eu.kanade.tachiyomi.ui.main.MainActivity"
 
