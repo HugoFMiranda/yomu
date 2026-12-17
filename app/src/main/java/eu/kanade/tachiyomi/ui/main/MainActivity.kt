@@ -1057,7 +1057,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             }
             Intent.ACTION_VIEW -> {
                 // Deep link to add extension repo
-                if (intent.scheme == "tachiyomi" && intent.data?.host == "add-repo") {
+                if (intent.scheme in ADD_REPO_SCHEMES && intent.data?.host == "add-repo") {
                     intent.data?.getQueryParameter("url")?.let { repoUrl ->
                         router.popToRoot()
                         router.pushController(RepoController(repoUrl).withFadeTransaction())
@@ -1549,6 +1549,9 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
         private const val SWIPE_THRESHOLD = 100
         private const val SWIPE_VELOCITY_THRESHOLD = 100
+
+        /** Schemes the manifest registers for add-repo links. */
+        private val ADD_REPO_SCHEMES = setOf("yomu", "tachiyomi")
 
         const val MAIN_ACTIVITY = "eu.kanade.tachiyomi.ui.main.MainActivity"
 
